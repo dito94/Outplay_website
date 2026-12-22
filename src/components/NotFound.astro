@@ -33,7 +33,7 @@ const titleOf = (l: Lang) => `${t(nf.title, l)} · OUTPLAY`;
   <div class="wrap nf-inner">
     <p class="nf-code num" aria-hidden="true">404</p>
     <div class="nf-body">
-      <h1 id="nf-title" class="nf-title rule">
+      <h1 id="nf-title" class="nf-title">
         {langs.map((l) => (
           <span lang={l} data-nf={l} hidden={l !== first}>
             {t(nf.title, l)}

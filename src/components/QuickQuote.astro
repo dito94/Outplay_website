@@ -1,0 +1,199 @@
+---
+// Quick-quote starter: product + two dimensions, then straight into the inquiry form with those values filled in.
+// A plain GET form to /contact/ (works without JS); the script only relabels the two fields for the chosen product.
+import type { Lang } from '../data/types';
+import { categories } from '../data/categories';
+import { products } from '../data/products';
+import { inquiryFamilies, productInquiry } from '../data/inquiry';
+import { url, t } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  /** preselected product */
+  productId?: string;
+  id?: string;
+}
+const { lang, productId = 'balance', id = 'qq' } = Astro.props;
+
+const T = {
+  product: { bg: 'Какво Ви интересува', en: 'What are you interested in' },
+  metres: { bg: 'м', en: 'm' },
+  submit: { bg: 'Продължете към запитването', en: 'Continue to the inquiry' },
+  note: { bg: 'Приблизителните размери са достатъчни. Точния замер правим ние.', en: 'Rough dimensions are enough. We take the exact measurements.' },
+};
+const cats = [...categories].sort((a, b) => a.order - b.order);
+/** the two dimensions that matter first for a product */
+const dimsOf = (pid: string) => {
+  const p = products.find((x) => x.id === pid)!;
+  const all = productInquiry[pid]?.dimensions ?? inquiryFamilies[p.family].dimensions;
+  return all.filter((d) => d.unit === 'm').slice(0, 2);
+};
+const start = dimsOf(productId);
+---
+
+<form class="qq" action={url(lang, '/contact/#inquiry')} method="get" data-qq>
+  <div class="qq-field qq-product">
+    <label for={`${id}-product`}>{T.product[lang]}</label>
+    <select id={`${id}-product`} name="product" class="qq-input" data-qq-product>
+      {
+        cats.map((c) => (
+          <optgroup label={t(c.name, lang)}>
+            {products
+              .filter((p) => p.category === c.id)
+              .sort((a, b) => a.order - b.order)
+              .map((p) => (
+                <option value={p.id} selected={p.id === productId} data-dims={JSON.stringify(dimsOf(p.id).map((d) => [d.id, t(d.label, lang), d.default]))}>
+                  {t(p.name, lang)}
+                </option>
+              ))}
+          </optgroup>
+        ))
+      }
+    </select>
+  </div>
+  {
+    [0, 1].map((i) => (
+      <div class="qq-field" data-qq-dim={i} hidden={!start[i]}>
+        <label for={`${id}-d${i}`} data-qq-label>
+          {start[i] ? t(start[i].label, lang) : ''}
+        </label>
+        <span class="qq-num">
+          <input
+            id={`${id}-d${i}`}
+            class="qq-input num"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            name={start[i]?.id ?? 'height'}
+            value={start[i] ? (lang === 'bg' ? String(start[i].default).replace('.', ',') : String(start[i].default)) : ''}
+            disabled={!start[i]}
+            aria-describedby={`${id}-u${i}`}
+          />
+          <span class="qq-unit" id={`${id}-u${i}`}>{T.metres[lang]}</span>
+        </span>
+      </div>
+    ))
+  }
+  <button class="btn qq-go" type="submit">{T.submit[lang]} <Icon name="arrow-right" class="arrow" /></button>
+  <p class="qq-note">{T.note[lang]}</p>
+</form>
+
+<style>
+  .qq {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5) var(--s-4);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    background: var(--ink);
+    color: #fff;
+    --focus: var(--yellow);
+  }
+  .qq-product,
+  .qq-go,
+  .qq-note {
+    grid-column: 1 / -1;
+  }
+  .qq-field {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .qq-field label {
+    font-size: var(--step--1);
+    color: var(--alu);
+  }
+  /* large underlined values, like dimensions on a drawing */
+  .qq-input {
+    width: 100%;
+    min-height: 56px;
+    padding: 0.35rem 0;
+    border: 0;
+    border-bottom: 1px solid #63676b;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 300;
+    transition: border-color 0.2s var(--ease);
+  }
+  select.qq-input {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23f9c823' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E")
+      no-repeat right center;
+    text-overflow: ellipsis;
+  }
+  select.qq-input option,
+  select.qq-input optgroup {
+    background: var(--ink-2);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 1rem;
+  }
+  .qq-input:hover {
+    border-color: #fff;
+  }
+  .qq-input:focus {
+    outline: none;
+    border-color: var(--yellow);
+    box-shadow: 0 1px 0 var(--yellow);
+  }
+  .qq-num {
+    position: relative;
+    display: block;
+  }
+  .qq-num .qq-input {
+    padding-right: 2.2rem;
+    font-size: var(--step-3);
+  }
+  .qq-unit {
+    position: absolute;
+    right: 0;
+    bottom: 0.85rem;
+    color: var(--alu);
+  }
+  .qq-go {
+    margin-top: var(--s-2);
+    min-height: 58px;
+    white-space: normal;
+    text-align: center;
+  }
+  .qq-note {
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--alu);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-qq]').forEach((form) => {
+    const select = form.querySelector<HTMLSelectElement>('[data-qq-product]')!;
+    const fields = Array.from(form.querySelectorAll<HTMLElement>('[data-qq-dim]'));
+    const comma = document.documentElement.lang === 'bg';
+    const fmt = (n: number) => (comma ? String(n).replace('.', ',') : String(n));
+    const sync = (keep: boolean) => {
+      const dims: [string, string, number][] = JSON.parse(select.selectedOptions[0]?.dataset.dims ?? '[]');
+      fields.forEach((f, i) => {
+        const input = f.querySelector('input')!;
+        const d = dims[i];
+        f.hidden = !d;
+        input.disabled = !d;
+        if (!d) return;
+        // a value the visitor typed survives a product change as long as it still means the same thing
+        const same = input.name === d[0] && input.dataset.touched === '1';
+        f.querySelector('[data-qq-label]')!.textContent = d[1];
+        input.name = d[0];
+        if (!keep && !same) input.value = fmt(d[2]);
+      });
+    };
+    form.addEventListener('input', (e) => {
+      if (e.target instanceof HTMLInputElement) e.target.dataset.touched = '1';
+    });
+    select.addEventListener('change', () => sync(false));
+    // back/forward navigation restores the select without a change event
+    window.addEventListener('pageshow', () => sync(true));
+  });
+</script>

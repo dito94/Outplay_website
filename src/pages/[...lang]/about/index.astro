@@ -3,6 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import SectionHead from '../../../components/SectionHead.astro';
 import ProcessTimeline from '../../../components/ProcessTimeline.astro';
+import PartnerWall from '../../../components/PartnerWall.astro';
 import CtaBand from '../../../components/CtaBand.astro';
 import Img from '../../../components/Img.astro';
 import Icon from '../../../components/Icon.astro';
@@ -49,9 +50,9 @@ const fit = (src: string, frame: number, n: number) => Math.ceil(n * Math.max(1,
 // Hero photo: 58% of the viewport wide and up to 880px tall from 1001px; a 4:3 frame at full width below
 const heroH = Math.ceil(880 * aspectOf('home/about.jpg'));
 const heroSizes = `(min-width: ${Math.ceil(heroH / 0.58)}px) 58vw, (min-width: 1001px) ${heroH}px, ${fit('home/about.jpg', 4 / 3, 100)}vw`;
-// Story and approach photos: 4:5 frames beside the copy from 901px, 3:2 full width below
-const storySizes = `(min-width: 1440px) ${fit('home/mood-01.jpg', 0.8, 560)}px, (min-width: 901px) ${fit('home/mood-01.jpg', 0.8, 40)}vw, ${fit('home/mood-01.jpg', 1.5, 94)}vw`;
-const valuesSizes = `(min-width: 1440px) ${fit('home/mood-02.jpg', 0.8, 540)}px, (min-width: 901px) ${fit('home/mood-02.jpg', 0.8, 38)}vw, ${fit('home/mood-02.jpg', 1.5, 94)}vw`;
+// Story and approach photos: tall frames running to the screen edge from 1000px, 3:2 full width below
+const storySizes = `(min-width: 1000px) ${fit('home/mood-01.jpg', 0.9, 46)}vw, ${fit('home/mood-01.jpg', 1.5, 100)}vw`;
+const valuesSizes = `(min-width: 1000px) ${fit('home/mood-02.jpg', 0.8, 42)}vw, ${fit('home/mood-02.jpg', 1.5, 100)}vw`;
 ---
 
 <Base lang={lang} title={t(about.title, lang)} description={t(T.metaDescription, lang)} ogImage="home/about.jpg" header="overlay">
@@ -75,19 +76,17 @@ const valuesSizes = `(min-width: 1440px) ${fit('home/mood-02.jpg', 0.8, 540)}px,
 
   <!-- Company story -->
   <section class="section" aria-labelledby="story-title">
-    <div class="wrap ab-story">
+    <div class="ab-story">
       <div class="ab-story-copy" data-reveal>
-        <h2 id="story-title" class="h2 rule">{t(T.storyTitle, lang)}</h2>
+        <h2 id="story-title" class="h2">{t(T.storyTitle, lang)}</h2>
         <p class="ab-story-lead">{t(storyFirst, lang)}</p>
         <div class="prose ab-story-more">
           {storyRest.map((p) => <p>{t(p, lang)}</p>)}
         </div>
       </div>
-      <div class="ab-story-side" data-reveal>
-        <div class="media ab-story-img">
+      <div class="ab-story-side">
+        <div class="media ab-story-img" data-louvre>
           <Img src="home/mood-01.jpg" lang={lang} sizes={storySizes} />
-          <span class="ab-corner ab-corner-top" aria-hidden="true"></span>
-          <span class="ab-corner ab-corner-bottom" aria-hidden="true"></span>
         </div>
         <p class="ab-years">
           <strong>{t(T.yearsLine, lang)}</strong>{t(T.yearsText, lang)}
@@ -99,7 +98,7 @@ const valuesSizes = `(min-width: 1440px) ${fit('home/mood-02.jpg', 0.8, 540)}px,
   <!-- Activity areas -->
   <section class="section mist" aria-labelledby="acts-title">
     <div class="wrap">
-      <SectionHead id="acts-title" title={t(about.activitiesTitle, lang)} intro={t(site.scope, lang)}>
+      <SectionHead id="acts-title" title={t(about.activitiesTitle, lang)} intro={t(site.scope, lang)} split>
         <a class="link-arrow" href={url(lang, '/products/')}>
           {t(ui.actions.exploreProducts, lang)} <Icon name="arrow-right" size={16} />
         </a>
@@ -120,19 +119,19 @@ const valuesSizes = `(min-width: 1440px) ${fit('home/mood-02.jpg', 0.8, 540)}px,
   <!-- Mission -->
   <section class="section night ab-mission" aria-labelledby="mission-title">
     <div class="wrap">
-      <h2 id="mission-title" class="ab-statement rule" data-reveal>{missionLead}</h2>
+      <h2 id="mission-title" class="ab-statement" data-reveal>{missionLead}</h2>
       {missionRest && <p class="ab-mission-rest">{missionRest}</p>}
     </div>
   </section>
 
   <!-- Approach / values -->
-  <section class="section" aria-labelledby="values-title">
-    <div class="wrap ab-values">
-      <div class="media ab-values-img" data-reveal>
+  <section class="ab-values-band" aria-labelledby="values-title">
+    <div class="ab-values">
+      <div class="media ab-values-img" data-louvre>
         <Img src="home/mood-02.jpg" lang={lang} sizes={valuesSizes} />
       </div>
       <div class="ab-values-copy">
-        <h2 id="values-title" class="h2 rule">{t(T.approachTitle, lang)}</h2>
+        <h2 id="values-title" class="h2">{t(T.approachTitle, lang)}</h2>
         <ul class="values" data-reveal>
           {
             about.values.map((v) => (
@@ -150,7 +149,7 @@ const valuesSizes = `(min-width: 1440px) ${fit('home/mood-02.jpg', 0.8, 540)}px,
   <!-- Process -->
   <section class="section mist" aria-labelledby="process-title">
     <div class="wrap">
-      <SectionHead id="process-title" title={t(proc.title, lang)} intro={t(proc.intro, lang)} />
+      <SectionHead id="process-title" title={t(proc.title, lang)} intro={t(proc.intro, lang)} split />
       <ProcessTimeline lang={lang} steps={proc.steps} />
       <p class="ab-note small muted">{t(proc.note, lang)}</p>
     </div>
@@ -159,11 +158,8 @@ const valuesSizes = `(min-width: 1440px) ${fit('home/mood-02.jpg', 0.8, 540)}px,
   <!-- Partners -->
   <section class="section" aria-labelledby="partners-title">
     <div class="wrap">
-      <SectionHead id="partners-title" title={t(about.partners.title, lang)} intro={t(about.partners.intro, lang)} />
-      <ul class="plist" data-reveal>
-        {site.partners.map((p) => <li>{p}</li>)}
-        <li class="plist-more">{t(site.partnersMore, lang)}</li>
-      </ul>
+      <SectionHead id="partners-title" title={t(about.partners.title, lang)} intro={t(about.partners.intro, lang)} split />
+      <PartnerWall lang={lang} />
     </div>
   </section>
 
@@ -265,70 +261,66 @@ const valuesSizes = `(min-width: 1440px) ${fit('home/mood-02.jpg', 0.8, 540)}px,
     }
   }
 
-  /* Story */
+  /* Story: copy on the grid, photo to the right edge of the screen */
   .ab-story {
+    --side: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: var(--s-8) clamp(3rem, 1rem + 6vw, 8rem);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     align-items: start;
   }
   .ab-story-copy {
     display: grid;
     gap: var(--s-6);
+    padding-left: var(--side);
+    padding-right: clamp(2rem, 6vw, 7rem);
   }
   .ab-story-lead {
     font-family: var(--font-display);
-    font-size: var(--step-1);
-    font-weight: 400;
-    line-height: 1.55;
-    max-width: 46ch;
+    font-size: clamp(1.4rem, 1.15rem + 1.05vw, 2.1rem);
+    font-weight: 300;
+    line-height: 1.32;
+    max-width: 40ch;
   }
   .ab-story-more {
     color: var(--muted);
   }
   .ab-story-side {
     display: grid;
-    gap: var(--s-5);
-    padding-top: var(--s-4);
+    gap: var(--s-4);
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
   }
   .ab-story-img {
-    aspect-ratio: 4 / 5;
-  }
-  /* Brand device, kept inside the photo: thin black bracket top-left, yellow bracket bottom-right */
-  .ab-corner {
-    position: absolute;
-    width: clamp(28px, 2vw + 16px, 44px);
-    aspect-ratio: 1;
-    pointer-events: none;
-  }
-  .ab-corner-top {
-    top: var(--s-4);
-    left: var(--s-4);
-    border-top: 3px solid var(--ink);
-    border-left: 3px solid var(--ink);
-  }
-  .ab-corner-bottom {
-    right: var(--s-4);
-    bottom: var(--s-4);
-    border-right: 3px solid var(--yellow);
-    border-bottom: 3px solid var(--yellow);
+    aspect-ratio: 1 / 1.08;
+    max-height: calc(100svh - var(--header-h) - 150px);
+    width: 100%;
   }
   .ab-years {
-    padding-top: var(--s-4);
-    border-top: 1px solid var(--hair);
+    padding-right: var(--side);
     color: var(--muted);
-    max-width: 46ch;
+    max-width: 52ch;
   }
   .ab-years strong {
     color: var(--fg);
     font-weight: 600;
   }
-  @media (max-width: 900px) {
+  @media (max-width: 999px) {
     .ab-story {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-7);
+    }
+    .ab-story-copy {
+      padding-inline: var(--gutter);
+    }
+    .ab-story-side {
+      position: static;
     }
     .ab-story-img {
       aspect-ratio: 3 / 2;
+      max-height: none;
+    }
+    .ab-years {
+      padding-inline: var(--gutter);
     }
   }
 
@@ -383,19 +375,22 @@ const valuesSizes = `(min-width: 1440px) ${fit('home/mood-02.jpg', 0.8, 540)}px,
     color: var(--muted);
   }
 
-  /* Values */
+  /* Values: photo to the left edge, full height of the band */
   .ab-values {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
-    gap: var(--s-8) clamp(3rem, 1rem + 6vw, 8rem);
-    align-items: center;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1fr);
   }
-  .ab-values-img {
-    aspect-ratio: 4 / 5;
+  .ab-values-img :global(img) {
+    position: absolute;
+    inset: 0;
   }
   .ab-values-copy {
     display: grid;
+    align-content: center;
     gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    padding-block: var(--section);
+    padding-left: clamp(2rem, 6vw, 7rem);
+    padding-right: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
   }
   .values {
     list-style: none;
@@ -408,33 +403,35 @@ const valuesSizes = `(min-width: 1440px) ${fit('home/mood-02.jpg', 0.8, 540)}px,
   .value {
     display: grid;
     align-content: start;
-    gap: var(--s-3);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--hair);
+    gap: var(--s-2);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--fg);
   }
   .value-title {
     font-size: var(--step-1);
-    font-weight: 400;
-    line-height: 1.25;
+    font-weight: 500;
+    line-height: 1.22;
   }
   .value-text {
     color: var(--muted);
-    font-size: var(--step--1);
-    line-height: 1.6;
     max-width: 40ch;
   }
-  @media (max-width: 900px) {
+  @media (max-width: 999px) {
     .ab-values {
       grid-template-columns: minmax(0, 1fr);
     }
     .ab-values-img {
       aspect-ratio: 3 / 2;
     }
+    .ab-values-copy {
+      padding-inline: var(--gutter);
+      padding-top: var(--s-7);
+    }
   }
   @media (max-width: 560px) {
     .values {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-5);
+      gap: var(--s-6);
     }
   }
 
@@ -445,34 +442,4 @@ const valuesSizes = `(min-width: 1440px) ${fit('home/mood-02.jpg', 0.8, 540)}px,
     max-width: none;
   }
 
-  /* Partners: one calm typographic line */
-  .plist {
-    list-style: none;
-    margin: 0;
-    padding: var(--s-6) 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--s-3) var(--s-6);
-    border-top: 1px solid var(--hair);
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    letter-spacing: 0.08em;
-    color: var(--muted);
-  }
-  .plist li {
-    white-space: nowrap;
-  }
-  .plist-more {
-    font-family: var(--font-body);
-    font-size: var(--step--1);
-    letter-spacing: 0;
-  }
-  @media (max-width: 560px) {
-    .plist {
-      gap: var(--s-2) var(--s-5);
-      font-size: var(--step-0);
-      letter-spacing: 0.06em;
-    }
-  }
 </style>

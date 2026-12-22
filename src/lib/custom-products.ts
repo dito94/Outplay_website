@@ -171,6 +171,10 @@ function hideProducts(x: Ctx): void {
     const li = el.closest('li');
     if (li && el.closest('.mega-col, .drawer-cats, .c-jump')) li.hidden = true;
   });
+  // comparison tables: the product's whole row
+  document.querySelectorAll<HTMLElement>('[data-prow]').forEach((row) => {
+    if (hidden.has(row.dataset.prow ?? '')) row.hidden = true;
+  });
   // any other link to a hidden product's page (feature links, gallery captions, hotspots); the admin keeps its own
   document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
     if (a.hasAttribute('hreflang') || a.closest('[data-adm], [hidden]')) return;
@@ -218,6 +222,8 @@ function fillCard(item: HTMLElement, p: CustomProduct, lang: Lang, href: string)
   };
   set('tagline', pick(p.tagline, lang));
   set('summary', pick(p.summary, lang));
+  // the figure belongs to the catalogue product the card was copied from
+  card.querySelectorAll('[data-pcard-fact]').forEach((n) => n.remove());
   const img = card.querySelector<HTMLImageElement>('img');
   const main = (p.images ?? [])[0];
   if (img && main) {

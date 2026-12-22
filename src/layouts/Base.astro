@@ -118,7 +118,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     </script>
     <script>
       // Reveal-on-scroll enhancement. Content is visible without JS; elements already in view never animate.
-      const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+      const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal], [data-louvre]'));
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver === true;
       if (els.length && 'IntersectionObserver' in window && !reduce) {
         const vh = window.innerHeight;
@@ -126,14 +126,19 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         if (below.length) {
           document.documentElement.classList.add('rv-ready');
           els.forEach((el) => {
-            if (!below.includes(el)) el.classList.add('is-in');
+            if (!below.includes(el)) el.classList.add('is-in', 'is-open');
           });
+          // slatted photos drop their mask when the slats are open
+          const settle = (el: HTMLElement) => {
+            if (el.hasAttribute('data-louvre')) setTimeout(() => el.classList.add('is-open'), 1150);
+          };
           const io = new IntersectionObserver(
             (entries) => {
               entries.forEach((e) => {
                 if (e.isIntersecting) {
                   e.target.classList.add('is-in');
                   io.unobserve(e.target);
+                  settle(e.target as HTMLElement);
                 }
               });
             },
@@ -141,7 +146,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           );
           below.forEach((el) => io.observe(el));
           // Safety net: never leave content hidden (e.g. print, anchor jumps, background tabs)
-          const revealAll = () => els.forEach((el) => el.classList.add('is-in'));
+          const revealAll = () => els.forEach((el) => el.classList.add('is-in', 'is-open'));
           window.addEventListener('beforeprint', revealAll);
           window.addEventListener('hashchange', revealAll);
         }

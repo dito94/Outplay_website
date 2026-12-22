@@ -1,5 +1,5 @@
 // Crawl every internal page of the built site under the real base path and report problems.
-// Usage: node tests/crawl.cjs [--shots] [--only=/path/] [--widths=375,768,1440]
+// Usage: node tests/crawl.cjs [--shots] [--only=/path/] [--widths=375,768,1440] [--jobs=4]
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -12,6 +12,7 @@ const args = process.argv.slice(2);
 const SHOTS = args.includes('--shots');
 const ONLY = (args.find((a) => a.startsWith('--only=')) || '').slice(7);
 const WIDTHS = ((args.find((a) => a.startsWith('--widths=')) || '').slice(9) || '375,768,1440').split(',').map(Number);
+const JOBS = Number((args.find((a) => a.startsWith('--jobs=')) || '').slice(7)) || 4;
 const OUT = path.resolve(__dirname, 'screenshots');
 
 const MIME = {
@@ -47,22 +48,21 @@ function serve() {
   const seen = new Set();
   const queue = ONLY ? [ONLY] : [BASE, `${BASE}en/`];
   const pages = [];
-  // 1) discover pages at desktop width
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  const page = await ctx.newPage();
+  // 1) discover pages by following links in the built HTML (static site: no browser needed)
   while (queue.length) {
     const p = queue.shift();
     if (seen.has(p)) continue;
     seen.add(p);
-    const res = await page.goto(origin + p, { waitUntil: 'networkidle' }).catch((e) => ({ error: e }));
-    if (!res || res.error || res.status() >= 400) {
-      issues.push({ page: p, type: 'status', detail: res && res.status ? res.status() : String(res && res.error) });
+    const res = await fetch(origin + p).catch((e) => ({ error: e }));
+    if (res.error || res.status >= 400) {
+      issues.push({ page: p, type: 'status', detail: res.status || String(res.error) });
       continue;
     }
+    const html = await res.text();
     pages.push(p);
     if (ONLY) continue;
-    const links = await page.$$eval('a[href]', (as) => as.map((a) => a.getAttribute('href')));
-    for (const href of links) {
+    for (const [, raw] of html.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
+      const href = raw.replace(/&amp;/g, '&');
       if (!href || /^(mailto:|tel:|viber:|https?:|#)/.test(href)) continue;
       const u = new URL(href, origin + p);
       if (!u.pathname.startsWith(BASE)) { issues.push({ page: p, type: 'link-outside-base', detail: href }); continue; }
@@ -70,13 +70,13 @@ function serve() {
       if (!seen.has(u.pathname)) queue.push(u.pathname);
     }
   }
-  await ctx.close();
 
   // 2) check each page at each width
   if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
   for (const w of WIDTHS) {
     const c = await browser.newContext({ viewport: { width: w, height: w < 500 ? 800 : 900 }, deviceScaleFactor: 1 });
-    for (const p of pages) {
+    const todo = [...pages];
+    const check = async (p) => {
       const pg = await c.newPage();
       const errs = [];
       pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
@@ -116,7 +116,11 @@ function serve() {
         await pg.screenshot({ path: path.join(OUT, `${name}@${w}.png`), fullPage: true });
       }
       await pg.close();
-    }
+    };
+    // a few tabs at a time: each page still gets every check, only the waiting overlaps
+    await Promise.all(Array.from({ length: JOBS }, async () => {
+      while (todo.length) await check(todo.shift());
+    }));
     await c.close();
   }
   await browser.close();

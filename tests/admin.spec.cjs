@@ -1425,6 +1425,9 @@ async function findPage(page, candidates, selector) {
         assert.equal(await page.locator('[data-filter-btn="windbreaks"]').isVisible(), false, "and no filter for it");
         await page.goto(`${origin}${BASE}`, { waitUntil: "networkidle" });
         assert.equal(await txt('.cs-count[data-pcount="windbreaks"]'), "Скоро", "home strip says Скоро");
+        // the list sits in a collapsed panel: open it the way a visitor does, then read what is visible
+        await page.locator('[data-panel]:has([data-plist="windbreaks"])').hover();
+        await page.locator('[data-plist="windbreaks"]').waitFor({ state: "visible" });
         assert.equal((await page.innerText('[data-plist="windbreaks"]')).trim(), "Скоро", "home tile list says Скоро");
         assert.equal(await page.locator("body").evaluate((b) => b.innerText.includes("0 продукта")), false, 'no "0 продукта"');
         await page.goto(`${origin}${BASE}en/`, { waitUntil: "networkidle" });

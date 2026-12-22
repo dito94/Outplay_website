@@ -170,7 +170,7 @@ const json = JSON.stringify(cfg).replace(/</g, '\\u003c');
         <div class="wrap">
           ${crumbs([{ label: S.home, href: cfg.home }, { label: S.products, href: cfg.products }, { label: S.metaTitle }])}
           <div class="ci-missing-box">
-            <h1 id="ci-title" class="h2 rule">${esc(S.missingTitle)}</h1>
+            <h1 id="ci-title" class="h2">${esc(S.missingTitle)}</h1>
             <p class="lead">${esc(S.missingText)}</p>
             <div class="btn-row">
               <a class="btn" href="${esc(cfg.products)}">${esc(S.allProducts)} ${icon(I.arrow, 18)}</a>
@@ -238,9 +238,9 @@ const json = JSON.stringify(cfg).replace(/</g, '\\u003c');
         out.push(`<section id="overview" data-sn-section="overview" class="section ${band.overview}" aria-labelledby="ci-overview">
           <div class="wrap">${
             rowImage
-              ? `<article class="ci-row"><div class="ci-row-text"><h2 id="ci-overview" class="h2 rule">${esc(S.navOverview)}</h2>${prose}</div>
+              ? `<article class="ci-row"><div class="ci-row-text"><h2 id="ci-overview" class="h2">${esc(S.navOverview)}</h2>${prose}</div>
                  <div class="ci-row-media media"><img src="${rowImage}" alt="${esc(`${name}, ${S.photo} 2`)}" loading="lazy" /></div></article>`
-              : `<article class="ci-solo"><h2 id="ci-overview" class="h2 rule">${esc(S.navOverview)}</h2>${prose}</article>`
+              : `<article class="ci-solo"><h2 id="ci-overview" class="h2">${esc(S.navOverview)}</h2>${prose}</article>`
           }</div>
         </section>`);
       }
@@ -250,12 +250,12 @@ const json = JSON.stringify(cfg).replace(/</g, '\\u003c');
           <div class="wrap"><div class="ci-spec-grid${features.length && specs.length ? '' : ' one'}">
             ${
               features.length
-                ? `<div class="ci-spec-col"><h2 class="h3 rule">${esc(S.features)}</h2><ul class="ticks">${features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>`
+                ? `<div class="ci-spec-col"><h2 class="h3">${esc(S.features)}</h2><ul class="ticks">${features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>`
                 : ''
             }
             ${
               specs.length
-                ? `<div class="ci-spec-col"><h2 class="h3 rule" id="ci-specs-title">${esc(S.specs)}</h2>
+                ? `<div class="ci-spec-col"><h2 class="h3" id="ci-specs-title">${esc(S.specs)}</h2>
                    <table class="spec-table" aria-labelledby="ci-specs-title"><tbody>${specs
                      .map((r) => `<tr><th scope="row">${esc(r.label)}</th><td>${esc(r.value)}</td></tr>`)
                      .join('')}</tbody></table>
@@ -272,7 +272,7 @@ const json = JSON.stringify(cfg).replace(/</g, '\\u003c');
         const first = rowImage ? 3 : 2;
         out.push(`<section id="gallery" data-sn-section="gallery" class="section ${band.gallery}" aria-labelledby="ci-gallery">
           <div class="wrap">
-            <div class="ci-head"><h2 id="ci-gallery" class="h2 rule">${esc(S.gallery)}</h2><p class="lead">${esc(fmt(S.galleryIntro, { name }))}</p></div>
+            <div class="ci-head"><h2 id="ci-gallery" class="h2">${esc(S.gallery)}</h2><p class="lead">${esc(fmt(S.galleryIntro, { name }))}</p></div>
             <ul class="ci-pgal" role="list">${galleryImages
               .map((src, i) => {
                 const [c, r] = spans[i];
@@ -332,7 +332,7 @@ const json = JSON.stringify(cfg).replace(/</g, '\\u003c');
   <section id="inquiry" data-sn-section="inquiry" data-sticky-cta-hide class="section ci-inquiry" aria-labelledby="ci-inquiry" hidden data-ci-inquiry>
     <div class="wrap ci-inq">
       <div class="ci-inq-copy">
-        <h2 id="ci-inquiry" class="h2 rule" data-ci-inq-title>{S.quote}</h2>
+        <h2 id="ci-inquiry" class="h2" data-ci-inq-title>{S.quote}</h2>
         <p class="lead">{S.quoteLead}</p>
         <p class="small muted">{S.noPrices}</p>
       </div>

@@ -1,0 +1,277 @@
+---
+// "Which one suits me": needs as filters on top, one row per product below. On phones each row becomes a block.
+import type { CategoryId, Lang, L } from '../data/types';
+import { comparisons } from '../data/compare';
+import { products } from '../data/products';
+import { productUrl, t } from '../lib/i18n';
+import { productImages } from '../lib/images';
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+
+interface Props {
+  lang: Lang;
+  category: CategoryId;
+}
+const { lang, category } = Astro.props;
+const cmp = comparisons[category];
+const rows = (cmp?.rows ?? []).map((r) => ({ ...r, product: products.find((p) => p.id === r.productId)! }));
+const T = {
+  needs: { bg: 'Какво е важно за Вас', en: 'What matters to you' },
+  all: { bg: 'Всички', en: 'All' },
+  yes: { bg: 'Да', en: 'Yes' },
+  no: { bg: 'Не', en: 'No' },
+  product: { bg: 'Продукт', en: 'Product' },
+  shown: { bg: 'Показани системи: {n}', en: 'Systems shown: {n}' },
+};
+---
+
+{
+  cmp && (
+    <div class="cmp" data-cmp data-shown={T.shown[lang]}>
+      <SectionHead id="cmp-title" title={t(cmp.title, lang)} intro={t(cmp.intro, lang)} split />
+      <fieldset class="cmp-needs" data-cmp-needs>
+        <legend class="sr-only">{T.needs[lang]}</legend>
+        <div class="chips">
+          <label class="chip">
+            <input type="radio" name={`need-${category}`} value="" checked />
+            <span>{T.all[lang]}</span>
+          </label>
+          {cmp.needs.map((n) => (
+            <label class="chip">
+              <input type="radio" name={`need-${category}`} value={n.id} />
+              <span>{t(n.label, lang)}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p class="sr-only" aria-live="polite" data-cmp-live />
+      <table class="cmp-table" role="table" aria-labelledby="cmp-title">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">{T.product[lang]}</th>
+            {cmp.columns.map((c) => (
+              <th role="columnheader" scope="col" class:list={{ yn: c.type === 'yesno' }}>
+                {t(c.label, lang)}
+              </th>
+            ))}
+            <th role="columnheader" scope="col">{t(cmp.bestLabel, lang)}</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {rows.map((r) => (
+            <tr role="row" data-prow={r.productId} data-needs={r.needs.join(' ')}>
+              <th role="rowheader" scope="row" class="cmp-name">
+                <div class="cmp-n">
+                <span class="media cmp-thumb">
+                  <Img src={productImages(r.productId).hero} lang={lang} alt="" sizes="(min-width: 1000px) 168px, 120px" widths={[240, 480]} />
+                </span>
+                <a href={productUrl(lang, r.product.category, r.productId)}>
+                  <span data-pid={r.productId} data-pfield="name">{t(r.product.name, lang)}</span>
+                  <Icon name="arrow-right" size={18} />
+                </a>
+                </div>
+              </th>
+              {cmp.columns.map((c) => {
+                const v = r.cells[c.id];
+                return c.type === 'yesno' ? (
+                  <td role="cell" class="yn" data-label={t(c.label, lang)}>
+                    {v ? (
+                      <span class="yes">
+                        <Icon name="check" size={18} />
+                        <span class="yn-t">{T.yes[lang]}</span>
+                      </span>
+                    ) : (
+                      <span class="no">{T.no[lang]}</span>
+                    )}
+                  </td>
+                ) : (
+                  <td role="cell" data-label={t(c.label, lang)}>
+                    {t(v as L, lang)}
+                  </td>
+                );
+              })}
+              <td role="cell" class="cmp-best" data-label={t(cmp.bestLabel, lang)}>
+                {t(r.best, lang)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+<style>
+  .cmp-needs {
+    margin: 0 0 var(--s-6);
+    padding: 0;
+    border: 0;
+  }
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .cmp-table th,
+  .cmp-table td {
+    text-align: left;
+    vertical-align: middle;
+    padding: 1.1rem 1.5rem 1.1rem 0;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+  .cmp-table thead th {
+    padding-block: 0 0.9rem;
+    vertical-align: bottom;
+    color: var(--muted);
+    font-size: var(--step--1);
+    line-height: 1.3;
+  }
+  .cmp-table tbody tr {
+    border-top: 1px solid var(--hair);
+  }
+  .cmp-table tbody tr:first-child {
+    border-top-color: var(--fg);
+  }
+  .cmp-table tbody tr:last-child {
+    border-bottom: 1px solid var(--hair);
+  }
+  .cmp-name {
+    width: 25%;
+  }
+  .cmp-n {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+  }
+  .cmp-name a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.15;
+    text-decoration: none;
+  }
+  .cmp-name a :global(svg) {
+    flex: none;
+    transition: transform 0.3s var(--ease);
+  }
+  .cmp-name a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 2px;
+  }
+  .cmp-name a:hover :global(svg) {
+    transform: translateX(4px);
+  }
+  .cmp-thumb {
+    flex: none;
+    width: clamp(88px, 8vw, 132px);
+    aspect-ratio: 3 / 2;
+  }
+  .yn {
+    width: 11%;
+  }
+  .yes {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+  }
+  .yes :global(svg) {
+    padding: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .no {
+    color: var(--muted);
+  }
+  .cmp-best {
+    width: 24%;
+    padding-right: 0;
+  }
+  @media (max-width: 999px) {
+    .cmp-table,
+    .cmp-table tbody {
+      display: block;
+    }
+    .cmp-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+    .cmp-table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4) var(--s-5);
+      padding-block: var(--s-5);
+    }
+    .cmp-table th,
+    .cmp-table td,
+    .cmp-best {
+      width: auto;
+      padding: 0;
+    }
+    .cmp-name {
+      grid-column: 1 / -1;
+    }
+    /* stacked blocks list what a system does; "No" cells would only make them longer */
+    .cmp-table td:has(.no) {
+      display: none;
+    }
+    .cmp-table td {
+      display: grid;
+      align-content: start;
+      gap: 0.1rem;
+      font-size: var(--step--1);
+    }
+    .cmp-table td::before {
+      content: attr(data-label);
+      color: var(--muted);
+    }
+    .cmp-table .cmp-best {
+      grid-column: 1 / -1;
+      order: 1;
+      font-size: var(--step-0);
+    }
+    .cmp-table .cmp-best::before {
+      font-size: var(--step--1);
+    }
+    .yes :global(svg) {
+      width: 20px;
+      height: 20px;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cmp]').forEach((root) => {
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-prow]'));
+    const live = root.querySelector<HTMLElement>('[data-cmp-live]');
+    const apply = (say: boolean) => {
+      const need = root.querySelector<HTMLInputElement>('[data-cmp-needs] input:checked')?.value ?? '';
+      let n = 0;
+      rows.forEach((r) => {
+        const show = !need || (r.dataset.needs ?? '').split(' ').includes(need);
+        r.classList.toggle('is-out', !show);
+        if (show && !r.hidden) n += 1;
+      });
+      if (say && live) live.textContent = (root.dataset.shown ?? '').replace('{n}', String(n));
+    };
+    root.querySelector('[data-cmp-needs]')?.addEventListener('change', () => apply(true));
+    window.addEventListener('pageshow', () => apply(false)); // the browser may restore a chosen filter
+  });
+</script>
+
+<style is:global>
+  .cmp-table .is-out {
+    display: none !important;
+  }
+</style>

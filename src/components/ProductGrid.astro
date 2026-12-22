@@ -3,7 +3,7 @@
 // The first card grows only when that balances the grid:
 //   3 columns: n % 3 === 2 → spans 2 columns;  n % 3 === 1 → spans the full row as a horizontal feature.
 //   2 columns: n odd → spans the full row as a horizontal feature.
-// Cards in one row share the image height and title size; their "View product" links line up at the bottom.
+// Cards in one row share the image height and title size.
 // `compact`: on phones (≤ 600px) the cards become an index list (112px thumbnail, name + tagline).
 import type { Lang, Product } from '../data/types';
 import ProductCard from './ProductCard.astro';
@@ -127,8 +127,7 @@ function sizesFor(p: Product, i: number): string {
       aspect-ratio: 4 / 3;
     }
     .pgrid.compact > .pg-item :global(.pcard-body) {
-      height: auto;
-      gap: var(--s-1);
+      gap: var(--s-1) var(--s-2);
     }
     .pgrid.compact > .pg-item :global(.pcard-title) {
       font-size: var(--step-1);
@@ -139,7 +138,7 @@ function sizesFor(p: Product, i: number): string {
       line-height: 1.4;
     }
     .pgrid.compact > .pg-item :global(.pcard-sum),
-    .pgrid.compact > .pg-item :global(.pcard-more) {
+    .pgrid.compact > .pg-item :global(.pcard-fact) {
       display: none;
     }
     .pgrid.compact > .pg-item :global(.pcard:focus-within) {
@@ -159,21 +158,19 @@ function sizesFor(p: Product, i: number): string {
       aspect-ratio: 16 / 10;
     }
     .pgrid[data-lead3='full'] > .pg-item:first-child :global(.pcard-title) {
-      font-size: var(--step-3);
+      font-size: var(--h2);
       font-weight: 300;
+      letter-spacing: -0.02em;
     }
     .pgrid[data-lead3='full'] > .pg-item:first-child :global(.pcard-tag) {
       font-size: var(--step-1);
     }
+    .pgrid[data-lead3='full'] > .pg-item:first-child :global(.pcard-tag) {
+      color: var(--fg);
+    }
+    /* Alone in its row: room for the summary beside the photo */
     .pgrid[data-lead3='full'] > .pg-item:first-child :global(.pcard-sum) {
-      font-size: var(--step-0);
-      max-width: 44ch;
-    }
-    /* Alone in its row: the text block is centred beside the photo, the link follows the summary */
-    .pgrid[data-lead3='full'] > .pg-item:first-child :global(.pcard-body) {
-      height: auto;
-    }
-    .pgrid[data-lead3='full'] > .pg-item:first-child :global(.pcard-more) {
+      display: block;
       margin-top: var(--s-3);
     }
   }
@@ -187,11 +184,9 @@ function sizesFor(p: Product, i: number): string {
     .pgrid[data-lead2='full'] > .pg-item:first-child :global(.pcard .pcard-media) {
       aspect-ratio: 4 / 3;
     }
-    .pgrid[data-lead2='full'] > .pg-item:first-child :global(.pcard-body) {
-      height: auto;
-    }
-    .pgrid[data-lead2='full'] > .pg-item:first-child :global(.pcard-more) {
-      margin-top: var(--s-3);
+    .pgrid[data-lead2='full'] > .pg-item:first-child :global(.pcard-sum) {
+      display: block;
+      margin-top: var(--s-2);
     }
   }
 </style>

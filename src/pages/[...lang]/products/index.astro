@@ -52,7 +52,7 @@ const itemList = {
     <div class="wrap">
       <Breadcrumbs lang={lang} items={[{ label: t(pages.products.title, lang) }]} />
       <div class="pi-intro">
-        <h1 id="pi-title" class="rule">{t(pages.products.title, lang)}</h1>
+        <h1 id="pi-title">{t(pages.products.title, lang)}</h1>
         <p class="lead">{t(pages.products.intro, lang)}</p>
       </div>
       <div class="pi-filter" data-filter>
@@ -82,7 +82,7 @@ const itemList = {
     groups.map((g, i) => (
       <section class:list={['section', 'pi-group', { mist: i % 2 === 0 }]} id={g.cat.id} data-group={g.cat.id} aria-labelledby={`pg-${g.cat.id}`}>
         <div class="wrap">
-          <SectionHead id={`pg-${g.cat.id}`} title={t(g.cat.name, lang)} intro={t(g.cat.tagline, lang)}>
+          <SectionHead id={`pg-${g.cat.id}`} title={t(g.cat.name, lang)} intro={t(g.cat.tagline, lang)} split>
             <p class="pi-meta">
               <a class="link-arrow" href={categoryUrl(lang, g.cat.id)}>
                 {t(T.view, lang)} <Icon name="arrow-right" size={16} />
