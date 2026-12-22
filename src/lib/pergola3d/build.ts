@@ -38,7 +38,7 @@ export interface Mats {
   cushionAlt: THREE.MeshStandardMaterial;
   stone: THREE.MeshStandardMaterial;
   rug: THREE.MeshStandardMaterial;
-  person: THREE.MeshStandardMaterial;
+  person: THREE.MeshBasicMaterial;
   plant: THREE.MeshStandardMaterial;
   pot: THREE.MeshStandardMaterial;
   blob: THREE.MeshBasicMaterial;
@@ -71,6 +71,8 @@ export interface Built {
   /** façade plane (rain stops there), or null */
   wallZ: number | null;
   sideWalls: boolean;
+  /** flat scale figure; has to face the camera */
+  person: THREE.Mesh | null;
 }
 
 // ------------------------------------------------------------------------------------------- helpers
@@ -387,13 +389,14 @@ export function buildScene(s: PergolaState, m: Mats, opts: { person: boolean }):
   const furn = buildFurniture(m, W, D, H, s.mounting);
   g.add(furn);
   let personBox: THREE.Box3 | null = null;
+  let personCard: THREE.Mesh | null = null;
   if (opts.person) {
-    const p = buildPerson(m);
+    const { group: p, card } = buildPerson(m);
+    personCard = card;
     // beside the front corner post, just outside the roof, turned towards the lounge
     const px = sideWalls ? hx - Math.min(0.7, W * 0.2) : hx + 0.55;
     const pz = sideWalls ? hz + 0.35 : hz - Math.min(0.6, D * 0.25);
     p.position.set(px, 0, pz);
-    p.rotation.y = -Math.PI * 0.55;
     g.add(p);
     blob(g, m.blob, 0.7, 0.55, px, pz, 0.004, 0.6);
     personBox = new THREE.Box3(new THREE.Vector3(px - 0.3, 0, pz - 0.3), new THREE.Vector3(px + 0.3, 1.78, pz + 0.3));
@@ -409,6 +412,7 @@ export function buildScene(s: PergolaState, m: Mats, opts: { person: boolean }):
     roof: { x0: -hx - 0.05, x1: hx + 0.05, z0: -hz - 0.05, z1: hz + 0.08 },
     frame,
     shadow,
+    person: personCard,
     wallZ,
     sideWalls,
   };
@@ -786,21 +790,31 @@ function buildFurniture(m: Mats, W: number, D: number, H: number, mounting: stri
   return g;
 }
 
-function buildPerson(m: Mats): THREE.Group {
-  const g = new THREE.Group();
-  const cap = (r: number, l: number, x: number, y: number, z: number, rz = 0) => {
-    const o = mesh(new THREE.CapsuleGeometry(r, l, 6, 14), m.person, x, y, z);
-    o.rotation.z = rz;
-    g.add(o);
-    return o;
-  };
-  cap(0.065, 0.74, -0.1, 0.44, 0); // legs
-  cap(0.065, 0.74, 0.1, 0.44, 0);
-  const torso = cap(0.17, 0.42, 0, 1.18, 0);
-  torso.scale.set(1, 1, 0.62);
-  cap(0.05, 0.56, -0.235, 1.12, 0, 0.06); // arms
-  cap(0.05, 0.56, 0.235, 1.12, 0, -0.06);
-  g.add(mesh(new THREE.SphereGeometry(0.105, 24, 16), m.person, 0, 1.66, 0));
-  bar(g, m.person, 0.07, 0.1, 0.07, 0, 1.52, 0, 0.03);
-  return g;
+/**
+ * Scale figure, 1.75 m: a flat silhouette like the cut-outs in architects' drawings. The engine keeps it turned
+ * to the camera; an invisible solid body behind it casts the shadow, so the shadow stays put while the view turns.
+ */
+function buildPerson(m: Mats): { group: THREE.Group; card: THREE.Mesh } {
+  const group = new THREE.Group();
+  // right half of the outline from the neck down to the crotch, metres; `lean` moves the standing leg
+  const half = (lean: number): [number, number][] => [
+    [0.046, 1.545], [0.062, 1.505], [0.15, 1.47], [0.203, 1.43], [0.226, 1.35], [0.244, 1.2], [0.256, 1.06], [0.262, 0.9],
+    [0.266, 0.8], [0.25, 0.735], [0.229, 0.76], [0.222, 0.88], [0.207, 1.05], [0.186, 1.2], [0.168, 1.285],
+    [0.15, 1.16], [0.142, 1.06], [0.163, 0.93], [0.17 + lean * 0.2, 0.82], [0.155 + lean * 0.5, 0.62], [0.128 + lean * 0.7, 0.46],
+    [0.128 + lean * 0.85, 0.33], [0.092 + lean, 0.1], [0.128 + lean * 1.15, 0.022], [0.1 + lean, 0], [0.04 + lean, 0.004],
+    [0.043 + lean, 0.1], [0.04 + lean * 0.85, 0.32], [0.036 + lean * 0.7, 0.47], [0.012, 0.79],
+  ];
+  const right = half(0.05).map(([x, y]) => new THREE.Vector2(x, y));
+  const left = half(0.004).map(([x, y]) => new THREE.Vector2(-x, y)).reverse();
+  const shape = new THREE.Shape(new THREE.SplineCurve([...right, ...left]).getPoints(260));
+  const head = new THREE.Shape();
+  head.absellipse(0, 1.638, 0.08, 0.108, 0, Math.PI * 2, false, 0);
+  const neck = new THREE.Shape([new THREE.Vector2(-0.046, 1.5), new THREE.Vector2(0.046, 1.5), new THREE.Vector2(0.044, 1.6), new THREE.Vector2(-0.044, 1.6)]);
+  const card = mesh(new THREE.ShapeGeometry([shape, neck, head], 32), m.person, 0, 0, 0, false, false);
+  const caster = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  const body = mesh(new THREE.CapsuleGeometry(0.17, 1.12, 6, 16), caster, 0, 0.75, 0, true, false);
+  body.scale.z = 0.6;
+  const skull = mesh(new THREE.SphereGeometry(0.1, 16, 12), caster, 0, 1.64, 0, true, false);
+  group.add(card, body, skull);
+  return { group, card };
 }

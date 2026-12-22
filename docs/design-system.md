@@ -61,6 +61,9 @@ const lang = getLang(Astro.params.lang);
 `QuickQuote` (product + two dimensions, continues in the inquiry form; part of `CtaBand`), `CompareTable` ("which one suits
 me" for a category; facts in `src/data/compare.ts`, each one restated from the catalogue). If you need a new shared component, put it in `src/components/` with a clear name.
 
+- `ConfigDrawing.astro` + `src/lib/drawings/*` — line drawings of product configurations (one builder per configuration id). Drawn from the catalogue schemes, always captioned as schematic, never with invented dimensions.
+- `src/lib/pergola3d/*` — real-time 3D pergola (three.js), used by `LamellaDemo.astro` and the pergola inquiry. Mount it with `mountPergola` from `index.ts`, which loads the engine chunk only near the viewport and only with WebGL; the SVG version stays as the fallback, so keep both working. It renders on demand (no idle loop) and does not animate under reduced motion. In the inquiry, step 2 pins the view: beside the options on wide screens, as a low strip under the header on phones.
+
 ## Copy
 Use data from `src/data/*` (bilingual `L` objects via `t(value, lang)`). For page-specific microcopy that isn't in the
 data files, add bilingual strings in a local `const T = { key: { bg, en } }` at the top of the page. Bulgarian is

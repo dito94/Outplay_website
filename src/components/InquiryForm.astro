@@ -481,6 +481,7 @@ const optional = tx(ui.form.hints.optional);
       </header>
 
       <div class="iq-s2" data-iq-s2>
+        <div class="iq-s2-main">
         <div class="iq-s2-side" data-iq-s2-side hidden></div>
         <div class="iq-block">
           {
@@ -554,6 +555,7 @@ const optional = tx(ui.form.hints.optional);
           }
         </div>
 
+        </div>
         <div class="iq-block iq-more-block">
           <details class="iq-more" data-iq-project>
             <summary class="iq-more-sum">
@@ -2080,6 +2082,9 @@ const optional = tx(ui.form.hints.optional);
   }
 
   /* Step 2: the preview stays in view while the roof, mounting, extras and colour are chosen */
+  .iq-s2-main {
+    display: contents;
+  }
   .iq-s2-side[hidden] {
     display: none;
   }
@@ -2087,16 +2092,44 @@ const optional = tx(ui.form.hints.optional);
     margin: 0;
     position: static;
   }
+  /* narrow: a low version of the 3D view stays under the header until the colour is chosen */
+  @media (min-height: 640px) {
+    @container iq (max-width: 859.98px) {
+      .iq-s2.has-preview:has(.iq-board.is-3d) .iq-s2-main {
+        display: block; /* ends the pinned stretch after the options */
+      }
+      .iq-s2.has-preview:has(.iq-board.is-3d) .iq-s2-side {
+        position: sticky;
+        top: calc(var(--header-offset, var(--header-h)) + var(--iq-bar, 0px));
+        z-index: 3;
+        margin-bottom: var(--s-5);
+        padding-block: 8px;
+        background: var(--paper);
+        transition: top 0.3s var(--ease);
+      }
+      .iq-s2-side:has(.iq-board.is-3d) .iq-3d {
+        aspect-ratio: auto;
+        height: 200px;
+      }
+      .iq-s2-side:has(.iq-board.is-3d) .iq-readout {
+        display: none;
+      }
+      /* keyboard focus never ends up behind the view */
+      .iq-s2.has-preview .iq-opts :is(input, button) {
+        scroll-margin-top: 232px;
+      }
+    }
+  }
   @container iq (min-width: 860px) {
     .iq-s2.has-preview {
       grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
       column-gap: var(--s-7);
       align-items: start;
     }
-    .iq-s2.has-preview > :not(.iq-s2-side) {
+    .iq-s2.has-preview .iq-block {
       grid-column: 1;
     }
-    .iq-s2.has-preview > .iq-s2-side {
+    .iq-s2.has-preview .iq-s2-side {
       grid-column: 2;
       grid-row: 1 / span 8;
       position: sticky;
@@ -2849,13 +2882,15 @@ const optional = tx(ui.form.hints.optional);
         sync3d();
       });
     }
-    /** In step 2 the preview moves next to the options (sticky on wide screens), and back in step 1 */
+    /** In step 2 the preview moves next to the options and stays in view, and back in step 1 */
     function placePreview() {
       const side = step === 2 && family === 'pergola';
       if (side && previewEl.parentElement !== s2Side) s2Side.appendChild(previewEl);
       if (!side && previewEl.parentElement !== s1Home) s1Home.insertBefore(previewEl, s1After);
       s2Side.hidden = !side;
       s2.classList.toggle('has-preview', side);
+      // on product pages the in-page navigation is pinned too
+      if (side) s2.style.setProperty('--iq-bar', `${document.querySelector<HTMLElement>('[data-subnav]')?.offsetHeight ?? 0}px`);
     }
     function update3dUi() {
       const on = use3d();

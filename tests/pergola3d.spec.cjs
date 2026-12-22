@@ -258,6 +258,24 @@ server.listen(0, async () => {
     check(pb.width <= 390 && pb.height > 200, `phone: 3D preview fits (${Math.round(pb.width)}×${Math.round(pb.height)})`);
     check((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390, 'phone: no horizontal scroll on the form');
     await save(page.locator(`${F} [data-iq-preview]`), 'inquiry-390');
+    // step 2 on a phone: the view stays pinned while options are chosen and leaves with them
+    await page.locator(`${F} [data-iq-next]`).click();
+    await page.waitForTimeout(700);
+    const pinned = async (sel, at) => {
+      await page.locator(`${F} ${sel}`).first().evaluate((el, k) => {
+        document.documentElement.style.scrollBehavior = 'auto';
+        window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - innerHeight * k);
+      }, at);
+      await page.waitForTimeout(600);
+      return page.locator(`${F} [data-iq-s2-side]`).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom };
+      });
+    };
+    const atColour = await pinned('[data-iq-swatches]', 0.6);
+    check(atColour.top >= -1 && atColour.bottom < 844 * 0.45, `phone: model stays in view at the colour field (${Math.round(atColour.top)}–${Math.round(atColour.bottom)})`);
+    const atMessage = await pinned('textarea', 0.4);
+    check(atMessage.bottom <= 1, `phone: model is gone at the message field (${Math.round(atMessage.bottom)})`);
     await ctx.close();
 
     console.log('\n5. Without WebGL the drawings stay');

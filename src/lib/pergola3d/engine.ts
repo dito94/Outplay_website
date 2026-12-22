@@ -137,7 +137,7 @@ export function createPergola(canvas: HTMLCanvasElement, options: PergolaOptions
     cushionAlt: std({ color: '#cfc5b3', roughness: 0.96, map: weaveT }),
     stone: std({ color: '#d8d3ca', roughness: 0.55 }),
     rug: std({ color: '#cbbfa9', roughness: 1, map: weaveT }),
-    person: std({ color: '#a9adaf', roughness: 0.85 }),
+    person: new THREE.MeshBasicMaterial({ color: '#4b4a45', side: THREE.DoubleSide }),
     plant: std({ color: '#9aa07e', roughness: 0.85, side: THREE.DoubleSide }),
     pot: std({ color: '#cfc9be', roughness: 0.75 }),
     blob: new THREE.MeshBasicMaterial({ alphaMap: blobT, transparent: true, opacity: 0.55, depthWrite: false, color: '#000000' }),
@@ -456,6 +456,8 @@ export function createPergola(canvas: HTMLCanvasElement, options: PergolaOptions
     );
     camera.lookAt(target);
     sky.position.copy(camera.position);
+    const p = built?.person?.parent;
+    if (p) p.children[0].rotation.y = Math.atan2(camera.position.x - p.position.x, camera.position.z - p.position.z);
   }
 
   // ------------------------------------------------------------------ animation + render loop

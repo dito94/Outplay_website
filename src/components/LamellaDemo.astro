@@ -69,8 +69,8 @@ const modes = [
     icon: 'sun',
     label: { bg: 'Открито небе', en: 'Open sky' },
     text: {
-      bg: 'Само при Infinity: втори мотор прибира ламелите в единия край и покривът изчезва за секунди.',
-      en: 'Infinity only: a second motor stacks the louvres at one end and the roof disappears in seconds.',
+      bg: 'Само при Infinity: ламелите се прибират в единия край и покривът изчезва за секунди.',
+      en: 'Infinity only: the louvres stack at one end and the roof disappears in seconds.',
     },
   },
 ];
@@ -210,7 +210,7 @@ const drops = Array.from({ length: 26 }, (_, i) => ({
       <figcaption class="lam-hint small" data-lam-hint>{L.drag[lang]}</figcaption>
     </figure>
 
-    <div class="lam-panel">
+    <div class="lam-panel" data-fab-avoid>
       <div class="lam-readout">
         <span class="lam-deg num" data-deg aria-hidden="true">
           {startMode.retract ? '—' : `${startMode.angle}°`}

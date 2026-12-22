@@ -15,6 +15,8 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'always' },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   devToolbar: { enabled: false },
+  // three.js (3D pergola) is one chunk of ~620 kB, loaded on demand only
+  vite: { build: { chunkSizeWarningLimit: 700 } },
   integrations: [typography()],
   ...(agent ? { outDir: `${scratch}/build-${agent}`, cacheDir: `./node_modules/.astro-${agent}` } : {}),
 });
