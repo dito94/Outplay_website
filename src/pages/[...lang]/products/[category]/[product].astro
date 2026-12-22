@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import Base from '../../../../layouts/Base.astro';
+import ConfigDrawing from '../../../../components/ConfigDrawing.astro';
 import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
 import SectionHead from '../../../../components/SectionHead.astro';
 import Img from '../../../../components/Img.astro';
@@ -22,6 +23,7 @@ import { diagramHotspots } from '../../../../data/hotspots';
 import { site } from '../../../../data/site';
 import { ui } from '../../../../data/ui';
 import { LANGS, DEFAULT_LANG, getLang, url, categoryUrl, t, fmt, inlineName, withPrep } from '../../../../lib/i18n';
+import { hasDrawing } from '../../../../lib/drawings';
 import { productImages, img, altOf, lightboxSrc } from '../../../../lib/images';
 
 export function getStaticPaths() {
@@ -53,6 +55,9 @@ const T = {
     bg: 'Изберете основата, а размерите и цвета съобразяваме с Вашето място.',
     en: 'Choose the starting point; we fit the dimensions and colour to your space.',
   },
+  drawNote: { bg: 'Чертежите са схематични и показват принципа, без точни пропорции.', en: 'The drawings are schematic: they show the principle, not exact proportions.' },
+  movesTitle: { bg: 'Как се движи', en: 'How it moves' },
+  navMoves: { bg: 'Движение', en: 'Movement' },
   onPhoto: { bg: 'Отвори снимката', en: 'Open the photo' },
   navGallery: { bg: 'Галерия', en: 'Gallery' },
   navInquiry: { bg: 'Запитване', en: 'Inquiry' },
@@ -168,7 +173,24 @@ const videoSpot = !videoUrl ? undefined : isYouTube ? 'band' : hasGallery ? 'gal
 
 // Alternate day / light-grey bands down the page; the lamella demo is always a night band.
 const hasConfs = !!product.configurations?.length;
-const order = ['overview', hasTech && 'technology', lamellaSeries && 'lamella', hasConfs && 'confs', 'specs', hasGallery && 'gallery', 'inquiry', 'related'].filter(
+// Accord and Harmonia come in one version; what sets them apart is the movement, so that is drawn instead
+const moves: { bg: string; en: string }[] =
+  {
+    accord: [
+      { bg: 'Панелите са свързани с панти и се сгъват като хармоника.', en: 'The panels are hinged together and fold like an accordion.' },
+      { bg: 'Първото крило работи и като врата за бърз достъп.', en: 'The first leaf also works as a door for quick access.' },
+      { bg: 'В отворено положение крилата се подреждат в края на релсата.', en: 'When open, the leaves stack at the end of the track.' },
+      { bg: 'Движението е по горна релса, без водач на пода.', en: 'Everything runs on the top track, with no floor guide.' },
+    ],
+    harmonia: [
+      { bg: 'Всеки панел е окачен в средата си и се върти на 360°.', en: 'Each panel hangs from its centre and turns through 360°.' },
+      { bg: 'Панелите се движат независимо един от друг по релсата.', en: 'The panels travel along the track independently of each other.' },
+      { bg: 'Могат да се групират в различни зони на помещението.', en: 'They can be grouped in different parts of the room.' },
+      { bg: 'Движението е по горна релса, без водач на пода.', en: 'Everything runs on the top track, with no floor guide.' },
+    ],
+  }[product.id as string] ?? [];
+const hasMoves = !hasConfs && moves.length > 0 && hasDrawing(product.id, 0);
+const order = ['overview', hasTech && 'technology', lamellaSeries && 'lamella', (hasConfs || hasMoves) && 'confs', 'specs', hasGallery && 'gallery', 'inquiry', 'related'].filter(
   Boolean,
 ) as string[];
 const band: Record<string, string> = {};
@@ -186,7 +208,7 @@ band.video = band.gallery ?? band.specs;
 const navItems = [
   { id: 'overview', label: t(T.navOverview, lang) },
   ...(hasTech ? [{ id: 'technology', label: t(T.navTech, lang) }] : []),
-  ...(hasConfs ? [{ id: 'configurations', label: t(T.navConfs, lang) }] : []),
+  ...(hasConfs || hasMoves ? [{ id: 'configurations', label: t(hasConfs ? T.navConfs : T.navMoves, lang) }] : []),
   { id: 'specs', label: t(T.navSpecs, lang) },
   ...(hasGallery ? [{ id: 'gallery', label: t(T.navGallery, lang) }] : []),
   { id: 'inquiry', label: t(T.navInquiry, lang) },
@@ -380,11 +402,30 @@ const jsonLd = {
           <ul class="conf-grid" data-n={product.configurations!.length}>
             {product.configurations!.map((c, i) => (
               <li class="conf" data-reveal>
+                {hasDrawing(product.id, i) && <ConfigDrawing product={product.id} index={i} lang={lang} class="conf-draw" />}
                 <h3 class="conf-title">{t(c.title, lang)}</h3>
                 {c.text && <p class="conf-text">{t(c.text, lang)}</p>}
               </li>
             ))}
           </ul>
+          <p class="conf-note">{t(T.drawNote, lang)}</p>
+        </div>
+      </section>
+    )
+  }
+  {
+    hasMoves && (
+      <section id="configurations" data-sn-section="configurations" class:list={['section', band.confs]} aria-labelledby="moves-title">
+        <div class="wrap moves">
+          <ConfigDrawing product={product.id} index={0} lang={lang} class="moves-draw" />
+          <div class="moves-copy">
+            <h2 id="moves-title" class="h2">{t(T.movesTitle, lang)}</h2>
+            <ul class="moves-list">
+              {moves.map((m) => (
+                <li>{t(m, lang)}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
     )
@@ -848,6 +889,41 @@ const jsonLd = {
     display: grid;
     align-content: start;
     gap: var(--s-2);
+  }
+  .conf :global(.conf-draw) {
+    margin-bottom: var(--s-3);
+  }
+  .conf-note {
+    margin-top: var(--s-7);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .moves {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--s-6) clamp(2rem, 6vw, 7rem);
+    align-items: center;
+  }
+  .moves-copy {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .moves-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .moves-list li {
+    padding: 1rem 0;
+    border-top: 1px solid var(--hair);
+    font-size: var(--step-1);
+    line-height: 1.35;
+  }
+  @media (max-width: 999px) {
+    .moves {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .conf-title {
     font-size: var(--step-1);
