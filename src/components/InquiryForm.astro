@@ -11,6 +11,7 @@ import { pages } from '../data/pages';
 import { site } from '../data/site';
 import { t } from '../lib/i18n';
 import Icon from './Icon.astro';
+import { RAL_SWATCHES } from '../lib/pergola3d/index';
 import CopyButton from './CopyButton.astro';
 
 interface Props {
@@ -98,6 +99,21 @@ const T = {
   preferCall: { bg: 'Предпочитате разговор?', en: 'Prefer to talk?' },
   facade: { bg: 'Фасада', en: 'Façade' },
   sketchNote: { bg: 'Схема по въведените размери', en: 'Sketch drawn to your dimensions' },
+  modelNote: { bg: 'Модел по въведените размери и опции', en: 'Model built from your sizes and options' },
+  viewSwitch: { bg: 'Изглед на прегледа', en: 'Preview view' },
+  view3d: { bg: '3D', en: '3D' },
+  viewPlan: { bg: 'Чертеж', en: 'Drawing' },
+  model: {
+    bg: 'Триизмерен модел на перголата по въведените размери, покрив, монтаж, опции и цвят.',
+    en: 'A 3D model of the pergola with your sizes, roof, mounting, extras and colour.',
+  },
+  turnLeft: { bg: 'Завърти модела наляво', en: 'Turn the model left' },
+  turnRight: { bg: 'Завърти модела надясно', en: 'Turn the model right' },
+  ralGroup: { bg: 'Чести цветове по RAL', en: 'Common RAL colours' },
+  ralAny: {
+    bg: 'Изберете цвят или напишете всеки код по RAL.',
+    en: 'Pick a colour or type any RAL code.',
+  },
   dec: { bg: 'Намали', en: 'Decrease' },
   inc: { bg: 'Увеличи', en: 'Increase' },
   fixErrors: { bg: 'Проверете отбелязаните полета.', en: 'Please check the highlighted fields.' },
@@ -201,6 +217,8 @@ const config = {
     channelShort: tx(T.channelShort),
     noneSelected: tx(ui.inquiry.noneSelected),
     copied: tx(T.copied),
+    sketchNote: tx(T.sketchNote),
+    modelNote: tx(T.modelNote),
   },
 };
 
@@ -335,12 +353,27 @@ const optional = tx(ui.form.hints.optional);
         <figure class="iq-preview" data-iq-preview>
           <div class="iq-board" data-iq-board>
             <svg class="iq-svg" role="img" aria-label={tx(ui.inquiry.preview)} data-iq-svg viewBox="0 0 520 340"></svg>
+            <div class="iq-3d" data-iq-3d hidden>
+              <canvas class="iq-canvas" data-iq-canvas role="img" aria-label={tx(T.model)}></canvas>
+              <div class="iq-3d-rot">
+                <button type="button" class="iq-3d-btn" data-iq-rotate="-1" aria-label={tx(T.turnLeft)} title={tx(T.turnLeft)}>
+                  <Icon name="chevron-left" size={18} />
+                </button>
+                <button type="button" class="iq-3d-btn" data-iq-rotate="1" aria-label={tx(T.turnRight)} title={tx(T.turnRight)}>
+                  <Icon name="chevron-right" size={18} />
+                </button>
+              </div>
+            </div>
+            <div class="iq-viewswitch" role="group" aria-label={tx(T.viewSwitch)} data-iq-viewswitch hidden>
+              <button type="button" class="iq-vs-btn" data-iq-view="3d" aria-pressed="true">{tx(T.view3d)}</button>
+              <button type="button" class="iq-vs-btn" data-iq-view="plan" aria-pressed="false">{tx(T.viewPlan)}</button>
+            </div>
           </div>
           <figcaption class="iq-readout">
             <span class="iq-readout-k">{tx(ui.inquiry.area)} <span class="iq-approx">{tx(ui.inquiry.approx)}</span></span>
             <span class="iq-readout-v num"><span data-iq-area>—</span> <span class="iq-readout-u">{tx(ui.units.m2)}</span></span>
             <span class="iq-readout-d num" data-iq-area-detail></span>
-            <span class="iq-readout-note">{tx(T.sketchNote)}</span>
+            <span class="iq-readout-note" data-iq-note>{tx(T.sketchNote)}</span>
           </figcaption>
           <p class="sr-only" aria-live="polite" data-iq-area-live></p>
         </figure>
@@ -447,7 +480,8 @@ const optional = tx(ui.form.hints.optional);
         </h3>
       </header>
 
-      <div class="iq-s2">
+      <div class="iq-s2" data-iq-s2>
+        <div class="iq-s2-side" data-iq-s2-side hidden></div>
         <div class="iq-block">
           {
             families.map((f) => (
@@ -479,6 +513,24 @@ const optional = tx(ui.form.hints.optional);
                       <label for={fid(`${f.family}-${tf.id}`)}>
                         {t(tf.label, lang)} <span class="iq-opt">· {optional}</span>
                       </label>
+                      {f.family === 'pergola' && tf.id === 'colour' && (
+                        <div class="iq-swatches" role="group" aria-label={tx(T.ralGroup)} data-iq-swatches>
+                          {RAL_SWATCHES.map((sw) => (
+                            <button
+                              type="button"
+                              class="iq-swatch"
+                              data-iq-swatch={`RAL ${sw.code} ${t(sw.name, lang)}`}
+                              data-code={sw.code}
+                              aria-pressed="false"
+                              aria-label={`RAL ${sw.code}, ${t(sw.name, lang)}`}
+                              title={`RAL ${sw.code} · ${t(sw.name, lang)}`}
+                            >
+                              <span class="iq-swatch-c" style={`background:${sw.hex}`} aria-hidden="true"></span>
+                              <span class="iq-swatch-n num">{sw.code}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       <input
                         class="input"
                         type="text"
@@ -489,7 +541,11 @@ const optional = tx(ui.form.hints.optional);
                         data-text-field={tf.id}
                         data-label={t(tf.label, lang)}
                         disabled={f.family !== initialFamily}
+                        aria-describedby={f.family === 'pergola' && tf.id === 'colour' ? fid('pergola-colour-hint') : undefined}
                       />
+                      {f.family === 'pergola' && tf.id === 'colour' && (
+                        <p class="hint" id={fid('pergola-colour-hint')}>{tx(T.ralAny)}</p>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1920,6 +1976,198 @@ const optional = tx(ui.form.hints.optional);
     border-top: 1px solid var(--line);
   }
 
+  /* 3D preview (pergolas): fills the board at a fixed ratio, so loading it never shifts the layout */
+  .iq-3d {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: #dcd9d3;
+    overflow: hidden;
+  }
+  .iq-3d[hidden] {
+    display: none;
+  }
+  .iq-board.is-3d .iq-svg {
+    display: none;
+  }
+  .iq-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+    cursor: grab;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease);
+  }
+  .iq-canvas:active {
+    cursor: grabbing;
+  }
+  .iq-3d.is-ready .iq-canvas {
+    opacity: 1;
+  }
+  .iq-preview.is-stale .iq-3d.is-ready .iq-canvas {
+    opacity: 0.35;
+  }
+  .iq-3d-rot {
+    position: absolute;
+    right: var(--s-2);
+    bottom: var(--s-2);
+    display: flex;
+    gap: 1px;
+    opacity: 0;
+    transition: opacity 0.3s var(--ease);
+  }
+  .iq-3d.is-ready .iq-3d-rot {
+    opacity: 1;
+  }
+  .iq-3d-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: #fff;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .iq-3d-btn:hover {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .iq-viewswitch {
+    position: absolute;
+    top: var(--s-2);
+    right: var(--s-2);
+    z-index: 1;
+    display: flex;
+    padding: 2px;
+    gap: 2px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .iq-viewswitch[hidden] {
+    display: none;
+  }
+  .iq-vs-btn {
+    min-width: 44px;
+    min-height: 36px;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--graphite);
+    font-size: var(--step--1);
+    font-weight: 600;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .iq-vs-btn:hover {
+    color: var(--ink);
+    background: var(--mist);
+  }
+  .iq-vs-btn[aria-pressed='true'] {
+    background: var(--ink);
+    color: #fff;
+  }
+  /* the plan drawing keeps its labels clear of the switch */
+  .iq-board:has(.iq-viewswitch:not([hidden])) .iq-svg {
+    margin-top: 2.6rem;
+  }
+  .iq-board.is-3d .iq-svg {
+    margin-top: 0;
+  }
+
+  /* Step 2: the preview stays in view while the roof, mounting, extras and colour are chosen */
+  .iq-s2-side[hidden] {
+    display: none;
+  }
+  .iq-s2-side .iq-preview {
+    margin: 0;
+    position: static;
+  }
+  @container iq (min-width: 860px) {
+    .iq-s2.has-preview {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+      column-gap: var(--s-7);
+      align-items: start;
+    }
+    .iq-s2.has-preview > :not(.iq-s2-side) {
+      grid-column: 1;
+    }
+    .iq-s2.has-preview > .iq-s2-side {
+      grid-column: 2;
+      grid-row: 1 / span 8;
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+    }
+  }
+
+  /* RAL swatches above the frame-colour field */
+  .iq-texts .field:has(.iq-swatches) {
+    grid-column: 1 / -1;
+  }
+  .iq-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0.15rem 0 var(--s-2);
+  }
+  .iq-swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--step--1);
+    font-weight: 500;
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .iq-swatch:hover {
+    border-color: var(--graphite);
+  }
+  .iq-swatch[aria-pressed='true'] {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .iq-swatch-c {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+  }
+  @container iq (max-width: 520px) {
+    .iq-swatches {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: var(--s-1);
+    }
+    .iq-swatch {
+      flex: 1 1 0;
+      max-width: 52px;
+      min-width: 44px;
+      padding: 3px;
+      justify-content: center;
+    }
+    .iq-swatch-c {
+      width: 100%;
+      height: 36px;
+    }
+    .iq-swatch-n {
+      display: none;
+    }
+  }
+  .iq-swatch[aria-pressed='true'] .iq-swatch-c {
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.14),
+      inset 0 -4px 0 var(--yellow);
+  }
+
   /* Compact tweaks */
   .iq-compact .iq-step-title {
     font-size: var(--step-1);
@@ -1943,6 +2191,17 @@ const optional = tx(ui.form.hints.optional);
 
 <script>
   import { saveInquiry, readJSON, writeJSON, remove, loadCustomProducts, loadOverrides, KEYS } from '../lib/store';
+  import {
+    mountPergola,
+    whenNear,
+    hasWebGL,
+    colourFromText,
+    PRODUCT_ROOF,
+    type PergolaHandle,
+    type PergolaState,
+    type Roof,
+    type Mounting,
+  } from '../lib/pergola3d/index';
 
   interface ProductCfg {
     family: string;
@@ -2262,6 +2521,7 @@ const optional = tx(ui.form.hints.optional);
       };
       $$('[data-family-block]').forEach((b) => toggle(b, b.dataset.familyBlock === fam));
       $$('[data-dims-block]').forEach((b) => toggle(b, b.dataset.dimsBlock === key));
+      update3dUi();
     }
     function applyPreset(id: string) {
       const preset = cfg.defaults[id];
@@ -2297,6 +2557,7 @@ const optional = tx(ui.form.hints.optional);
 
     // ---------------------------------------------------------------- preview drawing
     function draw() {
+      sync3d();
       const block = dimsBlock();
       if (!block) return;
       const preview = block.dataset.preview === 'plan' ? 'plan' : 'elevation';
@@ -2504,6 +2765,151 @@ const optional = tx(ui.form.hints.optional);
     if (typeof ResizeObserver === 'function') new ResizeObserver(redraw).observe(board);
     else addEventListener('resize', redraw);
 
+    // ---------------------------------------------------------------- 3D preview (pergolas)
+    // The plan drawing stays the fallback (no WebGL, chunk failed, or the visitor picks "Drawing").
+    const box3d = $('[data-iq-3d]')!;
+    const canvas3d = $<HTMLCanvasElement>('[data-iq-canvas]')!;
+    const viewSwitch = $('[data-iq-viewswitch]')!;
+    const noteEl = $('[data-iq-note]');
+    const s2 = $('[data-iq-s2]')!;
+    const s2Side = $('[data-iq-s2-side]')!;
+    const s1Home = previewEl.parentElement!;
+    const s1After = previewEl.nextElementSibling;
+    const webgl = hasWebGL();
+    let view3d: '3d' | 'plan' = webgl ? '3d' : 'plan';
+    let scene3d: PergolaHandle | null = null;
+    let loading3d = false;
+    let failed3d = false;
+    let near3d = false;
+    let sync3dRaf = 0;
+    const ROOFS: Roof[] = ['lamellas', 'pvc', 'curved', 'glass', 'thermo'];
+    const MOUNTS: Mounting[] = ['wall', 'freestanding', 'between-walls'];
+    const colourInput = () => $<HTMLInputElement>('input[name="txt.pergola.colour"]');
+    const use3d = () => family === 'pergola' && view3d === '3d' && webgl && !failed3d;
+
+    function sceneState(): Partial<PergolaState> {
+      const ds = Object.fromEntries((dims.pergola ?? []).map((d) => [d.id, d.last]));
+      const pick = (group: string) => $<HTMLInputElement>(`input[name="opt.pergola.${group}"]:checked`)?.value ?? '';
+      const roofOpt = pick('roofType');
+      let roof: Roof = (productId && PRODUCT_ROOF[productId]) || 'lamellas';
+      if (roofOpt === 'pvc') roof = roof === 'curved' ? 'curved' : 'pvc';
+      else if (ROOFS.includes(roofOpt as Roof)) roof = roofOpt as Roof;
+      const mount = pick('mounting');
+      const extras = $$<HTMLInputElement>('input[name="opt.pergola.extras"]:checked').map((i) => i.value);
+      return {
+        width: ds.width,
+        depth: ds.depth,
+        height: ds.height,
+        roof,
+        mounting: MOUNTS.includes(mount as Mounting) ? (mount as Mounting) : 'wall',
+        colour: colourFromText(colourInput()?.value ?? '') ?? '#383e42',
+        led: extras.includes('led'),
+        zip: extras.includes('zip'),
+        glazing: extras.includes('glazing'),
+        heaters: extras.includes('heaters'),
+        sound: extras.includes('sound'),
+        angle: 75,
+        retract: 0,
+        light: 'day',
+      };
+    }
+    function sync3d() {
+      updateSwatches();
+      if (!scene3d || family !== 'pergola') return;
+      cancelAnimationFrame(sync3dRaf);
+      sync3dRaf = requestAnimationFrame(() => scene3d?.set(sceneState()));
+    }
+    function ensure3d() {
+      if (scene3d || loading3d || !near3d || !use3d()) return;
+      loading3d = true;
+      mountPergola(canvas3d, {
+        view: 'inquiry',
+        state: sceneState(),
+        onReady: () => {
+          box3d.classList.add('is-ready');
+          root.dataset.iq3dReady = '';
+        },
+        onLost: () => {
+          failed3d = true;
+          update3dUi();
+        },
+        onRestored: () => {
+          failed3d = false;
+          update3dUi();
+        },
+      }).then((h) => {
+        loading3d = false;
+        if (!h) {
+          failed3d = true;
+          update3dUi();
+          redraw();
+          return;
+        }
+        scene3d = h;
+        sync3d();
+      });
+    }
+    /** In step 2 the preview moves next to the options (sticky on wide screens), and back in step 1 */
+    function placePreview() {
+      const side = step === 2 && family === 'pergola';
+      if (side && previewEl.parentElement !== s2Side) s2Side.appendChild(previewEl);
+      if (!side && previewEl.parentElement !== s1Home) s1Home.insertBefore(previewEl, s1After);
+      s2Side.hidden = !side;
+      s2.classList.toggle('has-preview', side);
+    }
+    function update3dUi() {
+      const on = use3d();
+      viewSwitch.hidden = family !== 'pergola' || !webgl || failed3d;
+      board.classList.toggle('is-3d', on);
+      box3d.hidden = !on;
+      if (on) svg.setAttribute('aria-hidden', 'true');
+      else svg.removeAttribute('aria-hidden');
+      if (noteEl) noteEl.textContent = on ? S.modelNote : S.sketchNote;
+      $$<HTMLButtonElement>('[data-iq-view]', viewSwitch).forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.iqView === (on ? '3d' : 'plan'))),
+      );
+      if (on) {
+        ensure3d();
+        scene3d?.resize();
+      }
+      placePreview();
+    }
+    $$<HTMLButtonElement>('[data-iq-view]', viewSwitch).forEach((b) =>
+      b.addEventListener('click', () => {
+        view3d = b.dataset.iqView === 'plan' ? 'plan' : '3d';
+        update3dUi();
+        redraw();
+      }),
+    );
+    $$<HTMLButtonElement>('[data-iq-rotate]', box3d).forEach((b) =>
+      b.addEventListener('click', () => scene3d?.rotate(Number(b.dataset.iqRotate))),
+    );
+    whenNear(board, () => {
+      near3d = true;
+      ensure3d();
+    });
+
+    // RAL swatches fill the free-text colour field (any other RAL code can still be typed)
+    function updateSwatches() {
+      const input = colourInput();
+      if (!input) return;
+      const v = input.value;
+      $$<HTMLButtonElement>('[data-iq-swatch]').forEach((b) => {
+        const on = v.trim() === b.dataset.iqSwatch || new RegExp(`(^|\\D)${b.dataset.code}(?!\\d)`).test(v);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    $$<HTMLButtonElement>('[data-iq-swatch]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const input = colourInput();
+        if (!input || input.disabled) return;
+        input.value = b.dataset.iqSwatch ?? '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }),
+    );
+    colourInput()?.addEventListener('input', () => sync3d());
+
     // ---------------------------------------------------------------- photos
     const fmtSize = (b: number) => (b > 1e6 ? `${nf1.format(b / 1e6)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
     function renderThumbs() {
@@ -2691,7 +3097,8 @@ const optional = tx(ui.form.hints.optional);
       if (progressN) progressN.textContent = fill(S.stepOf, { n, total });
       if (progressL) progressL.textContent = S[`step${n}`] ?? '';
       if (n === total) renderSummary(summaryEl, false);
-      if (n === 1) redraw();
+      placePreview();
+      if (n <= 2) redraw();
       if (focus) {
         $<HTMLElement>('[data-step-title]', stepEls[n - 1])?.focus({ preventScroll: true });
         scrollToTop();
@@ -2887,8 +3294,18 @@ const optional = tx(ui.form.hints.optional);
     }
     function scheduleSave() {
       window.clearTimeout(saveTimer);
-      saveTimer = window.setTimeout(saveDraft, 350);
+      saveTimer = window.setTimeout(() => {
+        saveTimer = 0;
+        saveDraft();
+      }, 350);
     }
+    // a pending save is written at once when the page goes away (a busy main thread can delay the timer)
+    addEventListener('pagehide', () => {
+      if (!saveTimer) return;
+      window.clearTimeout(saveTimer);
+      saveTimer = 0;
+      saveDraft();
+    });
     form.addEventListener('input', (e) => {
       if ((e.target as HTMLElement).matches('[data-iq-file]')) return;
       scheduleSave();
@@ -2946,6 +3363,7 @@ const optional = tx(ui.form.hints.optional);
       });
       submitted = true;
       window.clearTimeout(saveTimer);
+      saveTimer = 0;
       remove(KEYS.draft);
       renderSummary($('[data-iq-success-summary]')!, true);
       $('[data-iq-storage-note]')!.hidden = !!stored;
@@ -3001,6 +3419,7 @@ const optional = tx(ui.form.hints.optional);
     });
     $('[data-iq-reset]')?.addEventListener('click', () => {
       window.clearTimeout(saveTimer);
+      saveTimer = 0;
       remove(KEYS.draft);
       resetForm(false);
       show(1);
@@ -3052,7 +3471,23 @@ const optional = tx(ui.form.hints.optional);
     } else {
       setProduct(pre, true);
     }
+    // Sizes from the link (quick-quote strip: ?product=…&width=4&depth=3,5). Only valid, in-range values are
+    // used, and they win over a stored draft for the fields they name.
+    let fromUrl = false;
+    for (const d of activeDims()) {
+      const raw = params.get(d.id);
+      if (raw === null) continue;
+      const v = parseNum(raw);
+      if (!Number.isFinite(v) || v < d.min || v > d.max || (d.unit === 'pcs' && !Number.isInteger(v))) continue;
+      d.last = v;
+      d.input.value = fmtN(v);
+      setError(d.input, '');
+      syncRange(d);
+      fromUrl = true;
+    }
+    if (fromUrl) scheduleSave();
     setFamily(family, dimKey);
+    draw();
     updateRequired();
     show(startStep, false);
     root.classList.add('is-ready');

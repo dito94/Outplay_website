@@ -373,6 +373,22 @@ server.listen(0, async () => {
     check(await page.locator(`${F} section[data-step="1"]`).isVisible(), 'start over returns to step 1');
     check((await page.inputValue('#inquiry-form-pergola-width')) === '4', 'start over resets the values');
     check((await page.evaluate(() => localStorage.getItem('outplay.inquiry.draft.v1'))) === null, 'start over clears the draft');
+
+    // sizes from the link (quick-quote strip): valid values win, the rest is ignored
+    await page.goto(`${origin}${BASE}contact/?product=balance&width=5,5&depth=4&height=abc#inquiry`, { waitUntil: 'networkidle' });
+    check((await page.inputValue('#inquiry-form-pergola-width')) === '5,5', 'URL width=5,5 prefills the width');
+    check((await page.inputValue('#inquiry-form-pergola-depth')) === '4', 'URL depth=4 prefills the depth');
+    check((await page.inputValue('#inquiry-form-pergola-height')) === '2,6', 'URL height=abc is ignored (default kept)');
+    check((await page.locator(`${F} [data-iq-area]`).textContent()) === '22,0', 'area reflects the URL sizes (22,0)');
+    check(/Ширина 5,5 м/.test((await page.getAttribute(`${F} [data-iq-svg]`, 'aria-label')) || ''), 'drawing follows the URL sizes');
+    await page.waitForTimeout(600);
+    await page.goto(`${origin}${BASE}contact/?product=balance&width=99&depth=3.2#inquiry`, { waitUntil: 'networkidle' });
+    check((await page.inputValue('#inquiry-form-pergola-width')) === '5,5', 'out-of-range URL width ignored (draft value kept)');
+    check((await page.inputValue('#inquiry-form-pergola-depth')) === '3,2', 'URL depth with a dot is read (3,2) and wins over the draft');
+    check((await page.locator(`${F} [data-iq-area]`).textContent()) === '17,6', 'area 5,5 × 3,2 = 17,6');
+    await page.goto(`${origin}${BASE}contact/?product=vertical-zip&width=2,4&units=3#inquiry`, { waitUntil: 'networkidle' });
+    check((await page.inputValue('#inquiry-form-zip-width')) === '2,4' && (await page.inputValue('#inquiry-form-zip-units')) === '3', 'URL sizes apply to the active set (ZIP width and units)');
+    await page.evaluate(() => localStorage.clear());
     await ctx.close();
 
     // ------------------------------------------------------------------ 4. Storage failure still shows the summary
@@ -644,7 +660,11 @@ server.listen(0, async () => {
     await page.locator(`${F} [data-iq-next]`).click();
     check(await page.locator(`${F} .iq-drop-coarse`).isVisible(), 'touch: "Добавете снимки от телефона" shown');
     check(!(await page.locator(`${F} .iq-drop-fine`).isVisible()), 'touch: drag-and-drop wording hidden');
-    const s2h = await page.locator(`${F} section[data-step="2"]`).evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    // (the pergola preview that follows the visitor into step 2 is not part of the folded details)
+    const s2h = await page.locator(`${F} section[data-step="2"]`).evaluate((el) => {
+      const side = el.querySelector('[data-iq-s2-side]');
+      return Math.round(el.getBoundingClientRect().height - (side && !side.hidden ? side.getBoundingClientRect().height : 0));
+    });
     check(s2h < 2000, `touch: step 2 is shorter with details folded (${s2h}px)`);
     await page.goto(`${origin}${BASE}search/`, { waitUntil: 'networkidle' });
     check((await page.getAttribute('#s-q', 'placeholder')) === 'Търсете продукт', 'search page: short placeholder on a phone');
