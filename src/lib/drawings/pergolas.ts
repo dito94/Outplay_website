@@ -295,7 +295,7 @@ const glassRoof: Spec[] = [
       return items;
     },
     label: {
-      bg: 'Двойна самостоятелна пергола: два модула с подвижни и неподвижен стъклен панел',
+      bg: 'Двойна самостоятелна пергола: два модула с подвижни и неподвижни стъклени панели',
       en: 'Freestanding double pergola: two modules with moving and fixed glass panels',
     },
   },

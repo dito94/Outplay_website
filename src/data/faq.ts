@@ -24,8 +24,8 @@ export const faq: FaqGroup[] = [
           en: 'Which roof should I choose: louvres, PVC fabric, glass or insulated panels?',
         },
         a: {
-          bg: 'Ламелите дават най-фин контрол над светлината и проветрението. Трислойното поливинилно Blackout покритие (серии Flat и Curved) е 100% водоустойчиво, блокира до 89% от UV лъчите и устоява на пориви до 117 км/ч. Стъкленият покрив – автоматичен или стационарен – пропуска максимум дневна светлина. Термопанелите изолират най-добре и са подходящи и за навеси за автомобили. Ще Ви помогнем да изберете при консултацията.',
-          en: 'Louvres give the finest control over light and airflow. Three-layer Blackout PVC (Flat and Curved series) is 100% waterproof, blocks up to 89% of UV and withstands gusts of up to 117 km/h. A glass roof, retractable or fixed, lets in the most daylight. Insulated panels insulate best and also work well as carports. We will help you choose during the consultation.',
+          bg: 'Ламелите позволяват прецизна настройка на светлината и проветрението. Трислойното поливинилно Blackout покритие (серии Flat и Curved) е 100% водоустойчиво, блокира до 89% от UV лъчите и устоява на пориви до 117 км/ч. Стъкленият покрив – автоматичен или стационарен – пропуска максимум дневна светлина. Термопанелите блокират преноса на топлина и са подходящи и за навеси за автомобили. Ще Ви помогнем да изберете при консултацията.',
+          en: 'Louvres let you fine-tune light and airflow. Three-layer Blackout PVC (Flat and Curved series) is 100% waterproof, blocks up to 89% of UV and withstands gusts of up to 117 km/h. A glass roof, retractable or fixed, lets in the most daylight. Insulated panels block heat transfer and also work well as carports. We will help you choose during the consultation.',
         },
       },
       {
@@ -184,8 +184,8 @@ export const faq: FaqGroup[] = [
           en: 'How does the windbreak work without electricity?',
         },
         a: {
-          bg: 'Телескопичните ветрозащитни системи имат интегрирани хидравлични амортисьори. С лек натиск на бутона горният стъклен панел се повдига или сваля плавно, без усилие и без електрическо захранване.',
-          en: 'Telescopic windbreaks have integrated hydraulic dampers. A light press of the button raises or lowers the upper glass panel smoothly and effortlessly, with no electrical supply.',
+          bg: 'Телескопичните ветрозащитни системи имат интегрирани хидравлични амортисьори. С лек натиск на бутона горният стъклен панел се повдига или сваля плавно, с минимално усилие и без електрическо захранване.',
+          en: 'Telescopic windbreaks have integrated hydraulic dampers. A light press of the button raises or lowers the upper glass panel smoothly, with minimal effort and no electrical supply.',
         },
       },
       {

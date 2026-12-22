@@ -10,7 +10,7 @@ import Icon from '../../../../components/Icon.astro';
 import CtaBand from '../../../../components/CtaBand.astro';
 import CompareTable from '../../../../components/CompareTable.astro';
 import ProductGrid from '../../../../components/ProductGrid.astro';
-import type { Category, Product } from '../../../../data/types';
+import type { Category, CategoryId, L, Product } from '../../../../data/types';
 import { categories } from '../../../../data/categories';
 import { products } from '../../../../data/products';
 import { comparisons } from '../../../../data/compare';
@@ -117,6 +117,25 @@ const options = pages.home.options;
 
 // Alternate grey / white after the intro
 let grey = true;
+// about 150 characters each, so search engines show them whole
+const metaDescription: Record<CategoryId, L> = {
+  'bioclimatic-pergolas': {
+    bg: 'Биоклиматични перголи с ламели, поливинилен, стъклен или термопанелен покрив. Проектиране, производство и монтаж от OUTPLAY, София.',
+    en: 'Bioclimatic pergolas with louvred, PVC, glass or insulated-panel roofs. Designed, made and installed by OUTPLAY, Sofia.',
+  },
+  'glass-systems': {
+    bg: 'Стъклени системи за тераси, перголи и обекти: гилотина, плъзгащи, сгъваеми и автоматични врати. Проектиране и монтаж от OUTPLAY, София.',
+    en: 'Glass systems for terraces, pergolas and business premises: guillotine, sliding, folding and automatic doors. OUTPLAY, Sofia.',
+  },
+  'sun-protection': {
+    bg: 'Моторизирани ZIP завеси за прозорци, перголи и стъклени покриви и касетъчни тенти Shell. Проектиране и монтаж от OUTPLAY, София.',
+    en: 'Motorised ZIP screens for windows, pergolas and glass roofs, and Shell cassette awnings. Designed and installed by OUTPLAY, Sofia.',
+  },
+  'windbreaks': {
+    bg: 'Телескопична стъклена ветрозащита за тераси и заведения: горният панел се повдига с лек натиск, без електрозахранване. OUTPLAY, София.',
+    en: 'Telescopic glass windbreaks for terraces and restaurants: the upper panel rises at a light press, with no power supply. OUTPLAY, Sofia.',
+  },
+};
 const nextBand = () => {
   const b = grey ? 'mist' : '';
   grey = !grey;
@@ -132,7 +151,7 @@ const othersBand = nextBand();
 <Base
   lang={lang}
   title={t(category.title, lang)}
-  description={`${t(category.tagline, lang)} ${t(introLead, lang)}`.slice(0, 300)}
+  description={t(metaDescription[category.id], lang)}
   ogImage={`categories/${category.id}.jpg`}
   header="overlay"
 >

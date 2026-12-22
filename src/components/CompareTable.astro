@@ -76,7 +76,9 @@ const T = {
                 const v = r.cells[c.id];
                 return c.type === 'yesno' ? (
                   <td role="cell" class="yn" data-label={t(c.label, lang)}>
-                    {v ? (
+                    {typeof v === 'object' ? (
+                      <span class="partly">{t(v, lang)}</span>
+                    ) : v ? (
                       <span class="yes">
                         <Icon name="check" size={18} />
                         <span class="yn-t">{T.yes[lang]}</span>
@@ -187,6 +189,9 @@ const T = {
     border-radius: 50%;
     background: var(--yellow);
     color: var(--ink);
+  }
+  .partly {
+    font-weight: 600;
   }
   .no {
     color: var(--muted);

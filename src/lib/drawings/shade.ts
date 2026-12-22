@@ -161,7 +161,7 @@ export const shadeSpecs: Record<string, Spec[]> = {
   'vertical-zip': [
     {
       build: () => opening(true),
-      label: { bg: 'ZIP завеса с касета, вградена в прекъса, и водачи в страниците на отвора', en: 'ZIP screen with the cassette recessed into the lintel and rails inside the reveals' },
+      label: { bg: 'ZIP завеса с касета, вградена над отвора, и водачи в страниците му', en: 'ZIP screen with the cassette recessed into the lintel and rails inside the reveals' },
     },
     {
       build: () => opening(false),
@@ -182,7 +182,7 @@ export const shadeSpecs: Record<string, Spec[]> = {
     { build: () => awning(true), label: { bg: 'Касетъчна тента, монтирана под таван или козирка', en: 'Cassette awning mounted under a ceiling or canopy' } },
   ],
   'telescopic-windbreak': [
-    { build: () => windbreak(false), label: { bg: 'Стъклен ветробран с прибран горен панел', en: 'Glass windbreak with the upper panel lowered' } },
-    { build: () => windbreak(true), label: { bg: 'Стъклен ветробран с повдигнат горен панел', en: 'Glass windbreak with the upper panel raised' } },
+    { build: () => windbreak(false), label: { bg: 'Стъклена ветрозащита с прибран горен панел', en: 'Glass windbreak with the upper panel lowered' } },
+    { build: () => windbreak(true), label: { bg: 'Стъклена ветрозащита с повдигнат горен панел', en: 'Glass windbreak with the upper panel raised' } },
   ],
 };

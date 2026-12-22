@@ -55,6 +55,7 @@ const T = {
     bg: 'Изберете основата, а размерите и цвета съобразяваме с Вашето място.',
     en: 'Choose the starting point; we fit the dimensions and colour to your space.',
   },
+  confPositions: { bg: 'Горният панел има две положения според времето.', en: 'The upper panel has two positions to suit the weather.' },
   drawNote: { bg: 'Чертежите са схематични и показват принципа, без точни пропорции.', en: 'The drawings are schematic: they show the principle, not exact proportions.' },
   movesTitle: { bg: 'Как се движи', en: 'How it moves' },
   navMoves: { bg: 'Движение', en: 'Movement' },
@@ -76,8 +77,8 @@ const T = {
     en: 'A single motor turns the louvres from 0° to 120°. Pick the conditions or drag the slider to see how the roof responds.',
   },
   lamInfinity: {
-    bg: 'Ламелите се завъртат от 0° до 120°, а втори мотор ги събира в края на конструкцията и открива небето. Изберете условия, за да видите разликата.',
-    en: 'The louvres turn from 0° to 120°, and a second motor gathers them at one end to open the roof to the sky. Pick the conditions to see the difference.',
+    bg: 'С двата мотора на Infinity ламелите се завъртат от 0° до 120° и се прибират напълно в единия край, а небето се открива. Изберете условия, за да видите разликата.',
+    en: 'On the twin-motor Infinity the louvres turn from 0° to 120° and retract fully to one end, opening the roof to the sky. Pick the conditions to see the difference.',
   },
   galleryIntro: {
     bg: 'Снимки и визуализации на {name}. Отворете изображение, за да го разгледате в цял размер.',
@@ -180,13 +181,13 @@ const moves: { bg: string; en: string }[] =
       { bg: 'Панелите са свързани с панти и се сгъват като хармоника.', en: 'The panels are hinged together and fold like an accordion.' },
       { bg: 'Първото крило работи и като врата за бърз достъп.', en: 'The first leaf also works as a door for quick access.' },
       { bg: 'В отворено положение крилата се подреждат в края на релсата.', en: 'When open, the leaves stack at the end of the track.' },
-      { bg: 'Движението е по горна релса, без водач на пода.', en: 'Everything runs on the top track, with no floor guide.' },
+      { bg: 'Движението е по горна релса, без водач на пода.', en: 'The leaves run on a top track, with no floor guide.' },
     ],
     harmonia: [
       { bg: 'Всеки панел е окачен в средата си и се върти на 360°.', en: 'Each panel hangs from its centre and turns through 360°.' },
       { bg: 'Панелите се движат независимо един от друг по релсата.', en: 'The panels travel along the track independently of each other.' },
       { bg: 'Могат да се групират в различни зони на помещението.', en: 'They can be grouped in different parts of the room.' },
-      { bg: 'Движението е по горна релса, без водач на пода.', en: 'Everything runs on the top track, with no floor guide.' },
+      { bg: 'Движението е по горна релса, без водач на пода.', en: 'The leaves run on a top track, with no floor guide.' },
     ],
   }[product.id as string] ?? [];
 const hasMoves = !hasConfs && moves.length > 0 && hasDrawing(product.id, 0);
@@ -398,7 +399,7 @@ const jsonLd = {
     hasConfs && (
       <section id="configurations" data-sn-section="configurations" class:list={['section', band.confs]} aria-labelledby="confs-title">
         <div class="wrap">
-          <SectionHead id="confs-title" title={t(T.confTitle, lang)} intro={t(T.confIntro, lang)} split />
+          <SectionHead id="confs-title" title={t(T.confTitle, lang)} intro={t(product.id === 'telescopic-windbreak' ? T.confPositions : T.confIntro, lang)} split />
           <ul class="conf-grid" data-n={product.configurations!.length}>
             {product.configurations!.map((c, i) => (
               <li class="conf" data-reveal>

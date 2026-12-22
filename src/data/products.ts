@@ -255,12 +255,12 @@ export const products: Product[] = [
       },
     ],
     highlights: [
-      { value: '0–120°', label: { bg: 'ротация на ламелите', en: 'louvre rotation' } },
       {
         value: '2',
         unit: { bg: 'мотора', en: 'motors' },
         label: { bg: 'ротация и пълно прибиране на ламелите', en: 'rotation and full retraction' },
       },
+      { value: '0–120°', label: { bg: 'ротация на ламелите', en: 'louvre rotation' } },
       ralHighlight,
     ],
     features: [
@@ -1139,8 +1139,8 @@ export const products: Product[] = [
         heading: { bg: 'Интуитивен ритъм, прозрачна функционалност', en: 'Intuitive movement, transparent function' },
         paragraphs: [
           {
-            bg: 'Конструкцията се изгражда върху основа с две, три или четири релси, което позволява покриване на големи участъци с минимално присъствие на профили. Всички панели могат да се приберат от една и съща страна и да освободят изцяло отвора.',
-            en: 'The system runs on a base of two, three or four tracks, so large openings can be glazed with very little visible frame. All panels can stack to the same side, clearing the opening completely.',
+            bg: 'Конструкцията се изгражда върху основа с две, три или четири релси, което позволява покриване на големи участъци с минимално присъствие на профили. Всички панели могат да се приберат от една и съща страна и да освободят светлия отвор.',
+            en: 'The system runs on a base of two, three or four tracks, so large openings can be glazed with very little visible frame. All panels can stack to the same side, clearing the opening.',
           },
           {
             bg: 'Панелите се плъзгат прецизно и безшумно. При затваряне първият панел увлича останалите, а системата се фиксира и заключва автоматично в крайната точка. Степента на отваряне регулирате свободно – от частична вентилация до пълно разкриване на пространството.',
@@ -1205,7 +1205,7 @@ export const products: Product[] = [
       },
     ],
     options: [
-      { bg: 'Стъклопакети за по-добра изолация', en: 'Insulated glazing for better insulation' },
+      { bg: 'Стъклопакети за по-добра изолация', en: 'Insulated units for better thermal performance' },
       { bg: 'Тонирано стъкло', en: 'Tinted glass' },
       { bg: 'Панели без вертикално обкантване', en: 'Panels without vertical edge profiles' },
     ],
@@ -1330,7 +1330,7 @@ export const products: Product[] = [
     order: 12,
     name: { bg: 'Accord', en: 'Accord' },
     fullName: { bg: 'Сгъваема стъклена система, серия Accord', en: 'Accord series folding glass system' },
-    tagline: { bg: 'Сгъваема стъклена стена, която се отваря за секунди.', en: 'A folding glass wall that opens in seconds.' },
+    tagline: { bg: 'Сгъваема стъклена стена, която се отваря бързо и лесно.', en: 'A folding glass wall that opens quickly and easily.' },
     summary: {
       bg: 'Сгъваема стъклена стена тип „хармоника“: панелите са свързани с панти и се събират компактно в края на релсата, а първото крило работи като врата.',
       en: 'A concertina-style folding glass wall: hinged panels gather neatly at the end of the track, and the first leaf works as a door.',
@@ -1510,7 +1510,7 @@ export const products: Product[] = [
     tagline: { bg: 'Сянка, която пропуска въздух и гледка.', en: 'Shade that lets the air and the view through.' },
     summary: {
       bg: 'Моторизирани ZIP завеси с микроперфорирана материя, която разсейва слънцето и пропуска въздух, или с Blackout плат за пълна тъмнина. Вграден или външен монтаж.',
-      en: 'Motorised ZIP screens in micro-perforated fabric that diffuses sunlight and lets air through, or blackout fabric for total darkness. Recessed or surface-mounted.',
+      en: 'Motorised ZIP screens in micro-perforated fabric that diffuses sunlight and lets air through, or Blackout fabric for total darkness. Recessed or surface-mounted.',
     },
     sections: [
       {
@@ -1640,7 +1640,7 @@ export const products: Product[] = [
         paragraphs: [
           {
             bg: 'Завесите се управляват с дистанционни предаватели или се включват в мрежата на умния дом. С метеорологична станция конструкцията реагира сама на времето и се прибира или разпъва според силата на вятъра и слънцегреенето.',
-            en: 'The screens are operated by remote control or connected to your smart-home system. With a weather station, they respond to conditions on their own, retracting or extending according to wind strength and sunshine.',
+            en: 'The screens are operated by remote control or connected to your SMART home system. With a weather station, they respond to conditions on their own, retracting or extending according to wind strength and sunshine.',
           },
           {
             bg: 'Изборът на текстил определя атмосферата: фината перфорация на стандартните платна филтрира заслепяващите лъчи, без да спира притока на въздух, а специализираните непроницаеми материи осигуряват 100% затъмняване.',
@@ -1666,7 +1666,7 @@ export const products: Product[] = [
       { bg: 'Хоризонтален външен монтаж върху или под стъклен покрив', en: 'Horizontal external mounting above or below a glass roof' },
       { bg: 'Спира слънчевата радиация преди стъклото', en: 'Stops solar radiation before it reaches the glass' },
       { bg: 'Предотвратява парниковия ефект и прегряването', en: 'Prevents the greenhouse effect and overheating' },
-      { bg: 'Управление с дистанционно или от умния дом', en: 'Remote or smart-home control' },
+      { bg: 'Управление с дистанционно или от умния дом', en: 'Remote or SMART home control' },
       { bg: 'Автоматизация с метеорологична станция', en: 'Weather-station automation' },
       { bg: 'Перфорирани или непроницаеми материи', en: 'Perforated or blackout fabrics' },
       { bg: 'Профили във всеки цвят по RAL', en: 'Profiles in any RAL colour' },
@@ -1675,7 +1675,7 @@ export const products: Product[] = [
       { label: { bg: 'Монтаж', en: 'Mounting' }, value: { bg: 'Хоризонтален, външен, върху или под стъклен покрив', en: 'Horizontal, external, above or below a glass roof' } },
       { label: { bg: 'Приложение', en: 'Uses' }, value: { bg: 'Зимни градини, стъклени покриви, капандури, перголи', en: 'Winter gardens, glass roofs, skylights, pergolas' } },
       { label: { bg: 'Задвижване', en: 'Drive' }, value: { bg: 'Моторизирано', en: 'Motorised' } },
-      { label: { bg: 'Управление', en: 'Control' }, value: { bg: 'Дистанционно или умен дом', en: 'Remote or smart home' } },
+      { label: { bg: 'Управление', en: 'Control' }, value: { bg: 'Дистанционно или умен дом', en: 'Remote or SMART home' } },
       { label: { bg: 'Автоматизация', en: 'Automation' }, value: { bg: 'Метеорологична станция – вятър и слънце', en: 'Weather station, wind and sun' } },
       { label: { bg: 'Материя', en: 'Fabric' }, value: { bg: 'Фино перфорирана или непроницаема (100% затъмняване)', en: 'Finely perforated or opaque (100% blackout)' } },
       { label: { bg: 'Цвят на профилите', en: 'Profile colour' }, value: anyRal },
@@ -1837,7 +1837,7 @@ export const products: Product[] = [
         heading: { bg: 'Ергономичност и минимализъм', en: 'Effortless and minimal' },
         paragraphs: [
           {
-            bg: 'Основното предимство са интегрираните хидравлични амортисьори. Лек натиск върху бутона активира плавното и контролирано повдигане или сваляне на панела, без физическо усилие. Хидравликата пази стъклото от резки движения и удължава живота на компонентите.',
+            bg: 'Основното предимство са интегрираните хидравлични амортисьори. Лек натиск върху бутона активира плавното и контролирано повдигане или сваляне на панела с минимално усилие. Хидравликата пази стъклото от резки движения и удължава живота на компонентите.',
             en: 'The key is the integrated hydraulic dampers. A light press of the button raises or lowers the panel smoothly and under control, with no heavy lifting. The hydraulics also protect the glass from sudden movement, extending the life of the components.',
           },
           {
@@ -1861,7 +1861,7 @@ export const products: Product[] = [
       },
     ],
     highlights: [
-      { value: '1', unit: { bg: 'бутон', en: 'button' }, label: { bg: 'хидравлично повдигане без електрозахранване', en: 'hydraulic lift, no power supply needed' } },
+      { value: '0', label: { bg: 'електрозахранване – повдигането е хидравлично', en: 'power supply needed, the lift is hydraulic' } },
       { value: '3', unit: { bg: 'вида стъкло', en: 'glass types' }, label: { bg: 'прозрачно, тонирано или матово', en: 'clear, tinted or frosted' } },
       { value: 'RAL', label: { bg: 'всеки цвят за алуминиевата основа', en: 'any colour for the aluminium base' } },
     ],

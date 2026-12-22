@@ -11,14 +11,14 @@ export const diagramHotspots: Record<string, Hotspot[]> = {
     { x: 6.6, y: 22.6, label: { bg: 'Висококачествена прахово боядисана алуминиева конструкция', en: 'High-grade powder-coated aluminium structure' } },
     { x: 31.9, y: 8.9, label: { bg: 'Скрита система за водооттичане', en: 'Concealed drainage system' } },
     { x: 53.0, y: 15.8, label: { bg: 'Интегрирани улуци', en: 'Integrated gutters' } },
-    { x: 71.6, y: 16.5, label: { bg: 'LED осветление от всички страни', en: 'LED lighting on all four sides' } },
+    { x: 71.6, y: 16.5, label: { bg: 'LED осветление от всички страни', en: 'LED lighting on all sides' } },
     { x: 92.6, y: 20.7, label: { bg: 'Автоматизирана ротация на ламелите от 0° до 120°', en: 'Motorised louvre rotation from 0° to 120°' } },
   ],
   'infinity': [
     { x: 6.6, y: 22.6, label: { bg: 'Висококачествена прахово боядисана алуминиева конструкция', en: 'High-grade powder-coated aluminium structure' } },
     { x: 31.9, y: 8.9, label: { bg: 'Скрита система за водооттичане', en: 'Concealed drainage system' } },
     { x: 53.0, y: 15.8, label: { bg: 'Интегрирани улуци', en: 'Integrated gutters' } },
-    { x: 71.6, y: 16.5, label: { bg: 'LED осветление от всички страни', en: 'LED lighting on all four sides' } },
+    { x: 71.6, y: 16.5, label: { bg: 'LED осветление от всички страни', en: 'LED lighting on all sides' } },
     { x: 92.6, y: 20.7, label: { bg: 'Автоматизирана ротация на ламелите от 0° до 120° с възможност за събирането им в края на конструкцията', en: 'Motorised louvre rotation from 0° to 120°, with the louvres able to stack at one end of the structure' } },
   ],
   'flat': [
