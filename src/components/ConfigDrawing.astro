@@ -1,0 +1,89 @@
+---
+// Axonometric line drawing of one product configuration, rendered to inline SVG at build time (no client JS).
+//   <ConfigDrawing product="balance" index={1} lang={lang} />
+// Check `hasDrawing(product, index)` from src/lib/drawings before rendering a slot for it.
+// `accord` and `harmonia` have no configurations; their index 0 is a "how it moves" drawing.
+//
+// Accessibility: the SVG is role="img" with a short descriptive aria-label (what is drawn, e.g. "Pergola fixed
+// to the façade with two posts at the front"). The label describes the picture rather than repeating the title
+// printed next to it, so it adds information for screen-reader users and still works if the drawing is shown
+// without a caption.
+//
+// Colours follow the band: strokes are currentColor and fills mix currentColor into the band's --bg, so the same
+// drawing works on white, mist and night sections. Yellow marks only the element the configuration is about.
+import { renderDrawing } from '../lib/drawings/index.ts';
+
+interface Props {
+  product: string;
+  index: number;
+  lang: 'bg' | 'en';
+  class?: string;
+}
+const { product, index, lang, class: className } = Astro.props;
+const d = renderDrawing(product, index);
+---
+
+{
+  d && (
+    <svg
+      class:list={['cd', className]}
+      viewBox="0 0 400 300"
+      role="img"
+      aria-label={d.label[lang]}
+      xmlns="http://www.w3.org/2000/svg"
+      set:html={d.body}
+    />
+  )
+}
+
+<style is:global>
+  .cd {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    --cd-bg: var(--bg, #fff);
+    --cd-t: color-mix(in srgb, currentColor 3%, var(--cd-bg));
+    --cd-f: color-mix(in srgb, currentColor 9%, var(--cd-bg));
+    --cd-s: color-mix(in srgb, currentColor 17%, var(--cd-bg));
+    --cd-g: color-mix(in srgb, #6d9cbc 20%, transparent);
+    --cd-ga: color-mix(in srgb, #f9c823 50%, transparent);
+    --cd-b: color-mix(in srgb, currentColor 22%, var(--cd-bg));
+    --cd-m: color-mix(in srgb, currentColor 28%, transparent);
+    --cd-h: color-mix(in srgb, currentColor 8%, transparent);
+  }
+  .night .cd {
+    --cd-t: color-mix(in srgb, currentColor 22%, var(--cd-bg));
+    --cd-f: color-mix(in srgb, currentColor 14%, var(--cd-bg));
+    --cd-s: color-mix(in srgb, currentColor 8%, var(--cd-bg));
+    --cd-g: color-mix(in srgb, #8fbfdf 22%, transparent);
+    --cd-b: color-mix(in srgb, currentColor 30%, var(--cd-bg));
+    --cd-ga: color-mix(in srgb, #f9c823 66%, transparent);
+    --cd-h: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  .cd path {
+    fill: none;
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .cd .t { fill: var(--cd-t); }
+  .cd .f { fill: var(--cd-f); }
+  .cd .s { fill: var(--cd-s); }
+  .cd .g { fill: var(--cd-g); }
+  .cd .ga { fill: var(--cd-ga); }
+  .cd .b { fill: var(--cd-b); }
+  .cd .m { fill: var(--cd-m); }
+  .cd .a { fill: #f9c823; }
+  .cd .A { fill: #dcaa0e; }
+  .cd .h { fill: var(--cd-h); stroke: none; }
+  .cd .k { fill: currentColor; stroke: none; }
+  .cd .w1 { stroke-width: 1.6px; }
+  .cd .w2 { stroke-width: 1px; }
+  .cd .w3 { stroke-width: 0.6px; }
+  .cd .wc { stroke-width: 3.8px; }
+  .cd .wy { stroke: #f9c823; stroke-width: 2px; }
+  .cd .dz { stroke-dasharray: 3 3; }
+  .cd .gm { stroke-opacity: 0.6; }
+</style>
