@@ -91,6 +91,23 @@ const SLATS = 12;
   .hero-ctas {
     margin-top: var(--s-2);
   }
+  /* beside the category strip on one screen: the page sets the height, the type also follows the screen height */
+  @media (min-width: 901px) and (orientation: landscape) {
+    .hero {
+      min-height: 0;
+    }
+    .hero-content {
+      padding-top: calc(var(--header-h) + var(--s-5));
+      padding-bottom: clamp(2rem, 8svh, 6.5rem);
+    }
+    .hero-lead {
+      max-width: 60ch;
+      text-wrap: pretty;
+    }
+    .hero-title {
+      font-size: min(clamp(2.7rem, 1.6rem + 4.8vw, 6rem), 11svh);
+    }
+  }
   .hero .btn-ghost {
     /* a faint fill keeps the outline button steady over any photo */
     --btn-bg: rgba(10, 10, 8, 0.35);

@@ -67,6 +67,8 @@ const jsonLd = {
 ---
 
 <Base lang={lang} title={t(C.metaTitle, lang)} description={t(site.description, lang)} header="overlay" jsonLd={jsonLd}>
+  <!-- hero and category strip share one screen on laptops and desktops -->
+  <div class="fold">
   <HomeHero
     lang={lang}
     image="home/hero.jpg"
@@ -94,6 +96,7 @@ const jsonLd = {
       }
     </ul>
   </nav>
+  </div>
 
   <!-- What we do: interactive villa, edge to edge -->
   <section class="section what" aria-labelledby="what-title">
@@ -277,6 +280,15 @@ const jsonLd = {
 </script>
 
 <style>
+  @media (min-width: 901px) and (orientation: landscape) {
+    .fold {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(480px, 1fr) auto;
+      min-height: min(100svh, 1200px);
+    }
+  }
+
   /* Category strip: four equal buttons across the content width, the first title aligned under the hero text */
   .cat-strip {
     border-top: 1px solid var(--line-dark);

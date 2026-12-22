@@ -7,8 +7,11 @@ Read `docs/CONTRACT.md` first (stack, ids, data files). Then study the reference
 ## Direction
 Premium architectural brand from Sofia. Photography-led, calm, precise. White "day" bands (`.section`), light-grey
 bands (`.section.mist`), catalogue-black "night" bands (`.section.night`). Yellow `#F9C823` is the single action /
-accent colour: buttons, the short rule above headings, small marks. Never yellow text on white; never decorative
+accent colour: buttons, the CTA band, small marks. Never yellow text on white; never decorative
 gradients, glows, glassmorphism, emoji, icon-in-rounded-square tiles, or grids of identical icon cards.
+
+Large light headings carry the page; no rule, label or number above them. Copy sits on the `.wrap` grid while photos run
+to the edge of the screen, alternating sides. Facts are set as rows (label left, value right) with hairlines, not boxes.
 
 ## Page skeleton
 ```astro
@@ -32,8 +35,8 @@ const lang = getLang(Astro.params.lang);
 
 ## Tokens & utilities (src/styles/global.css)
 - Layout: `.wrap` (max 1440 + responsive gutter), `.section` (vertical rhythm), `.section-tight`, `.measure`.
-- Type: `.display`, `.h1`, `.h2`, `.h3`, `.h4`, `.lead`, `.muted`, `.small`, `.num` (tabular numerals), `.rule`
-  (yellow 56px rule above a heading — use on section headings, not everywhere).
+- Type: `.display`, `.h1`, `.h2`, `.h3`, `.h4`, `.lead`, `.muted`, `.small`, `.num` (tabular numerals).
+  `.h2` uses `--h2`, a fluid size of its own, so section headings stay large on wide screens.
 - Display face: Jost (light 300 for big headings). Body: Onest. Don't introduce other fonts.
 - Buttons: `.btn` (yellow primary), `.btn-dark`, `.btn-ghost`, `.btn-viber`, `.btn-sm`, `.btn-row`; `.link-arrow`.
   Primary CTA everywhere = "Направете запитване" / "Request a quote" → `url(lang, '/contact/?product=<id>#inquiry')`.
@@ -43,16 +46,20 @@ const lang = getLang(Astro.params.lang);
 - Lists: `.ticks` (yellow-dash bullets). Specs: `.spec-table` (hairline table, `<th>` label / `<td>` value).
 - `data-reveal` on a block = subtle reveal on scroll (content stays visible without JS). Use on section-level blocks
   only, not on every element.
+- `data-louvre` on a `.media` block = the photo opens through turning slats, once, when it scrolls into view. One per
+  screen at most. Plain photo without JS or with reduced motion.
 - Colours via CSS vars: `--ink --graphite --steel --alu --line --mist --paper --yellow --yellow-deep --viber`, and
   contextual `--fg --bg --muted --hair --focus --surface` (switch automatically inside `.night`).
 - Motion: `var(--ease)` = cubic-bezier(.16,1,.3,1); 150–300 ms for state changes; transform/opacity only; no image
   zoom on hover, no bounce, no infinite pulsing; respect `prefers-reduced-motion`.
 
 ## Components to reuse (src/components)
-`Img`, `Icon` (see names in file), `SectionHead` (asymmetric title + intro), `Breadcrumbs`, `ProductCard`, `CtaBand`,
+`Img`, `Icon` (see names in file), `SectionHead` (title over intro; `split` puts the intro and slot on the right from 1000px), `Breadcrumbs`, `ProductCard`, `CtaBand`,
 `FaqAccordion`, `BeforeAfter`, `HotspotScene` (image + numbered hotspots + legend; also for product diagrams with
 `diagramHotspots[id]`), `LamellaDemo` (bioclimatic lamella interactive: `series="balance"|"infinity"|"both"`),
-`CopyButton`, `Logo`. If you need a new shared component, put it in `src/components/` with a clear name.
+`CopyButton`, `Logo`, `SpecPlate` (row of up to four large catalogue facts), `PartnerWall` (partner names in an even grid),
+`QuickQuote` (product + two dimensions, continues in the inquiry form; part of `CtaBand`), `CompareTable` ("which one suits
+me" for a category; facts in `src/data/compare.ts`, each one restated from the catalogue). If you need a new shared component, put it in `src/components/` with a clear name.
 
 ## Copy
 Use data from `src/data/*` (bilingual `L` objects via `t(value, lang)`). For page-specific microcopy that isn't in the
