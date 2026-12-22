@@ -172,7 +172,11 @@ const T = {
     };
 
     document.addEventListener('click', (e) => {
-      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lightbox]');
+      // a button marked data-lightbox-open="group" starts the group from its first photo
+      const all = (e.target as HTMLElement).closest<HTMLElement>('[data-lightbox-open]');
+      const a = all
+        ? document.querySelector<HTMLAnchorElement>(`a[data-lightbox="${all.dataset.lightboxOpen}"]`)
+        : (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lightbox]');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       const group = a.dataset.lightbox;
@@ -180,7 +184,7 @@ const T = {
         // every item of the group except those switched off by a filter (data-lb-off), even if paged out of view
         (el) => el === a || !el.closest('[data-lb-off]'),
       );
-      opener = a;
+      opener = all ?? a;
       dlg.toggleAttribute('data-single', items.length < 2);
       show(items.indexOf(a));
       dlg.showModal();

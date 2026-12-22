@@ -158,6 +158,9 @@ const pagePid = routeMatch && products.some((p) => p.category === routeMatch[1] 
     .sn-list {
       padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px));
       scroll-padding-inline: var(--gutter);
+      /* fades at the edges show that the row continues */
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 44px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 44px), transparent 100%);
     }
     .sn-link {
       min-height: 52px;

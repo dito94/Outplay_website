@@ -249,8 +249,8 @@ export const pages = {
         en: 'Behind our work is a team of conscientious specialists with long experience and strong qualifications. Our first priority is a finished product of uncompromising quality that meets strict European standards.',
       },
       {
-        bg: 'Партнираме си с утвърдени световни производители на профилни системи и технологии – REYNAERS, ALUMIL, ETEM, SCHÜCO, HILTI, WÜRTH, SIKA, DORMA, SOMFY, HÖRMANN, FUNDERMAX, ALUCOBOND и други. Следим технологичното развитие и внедряваме модерни материали и интелигентни системи, за да осигурим на клиентите си съвременен дизайн, функционалност и сигурност.',
-        en: 'We partner with leading international makers of profile systems and technology, including REYNAERS, ALUMIL, ETEM, SCHÜCO, HILTI, WÜRTH, SIKA, DORMA, SOMFY, HÖRMANN, FUNDERMAX and ALUCOBOND. We keep up with new technology and bring in modern materials and smart systems to give our clients contemporary design, function and peace of mind.',
+        bg: 'Партнираме си с утвърдени световни производители на профилни системи и технологии. Следим технологичното развитие и внедряваме модерни материали и интелигентни системи, за да осигурим на клиентите си съвременен дизайн, функционалност и сигурност.',
+        en: 'We partner with leading international makers of profile systems and technology. We keep up with new technology and bring in modern materials and smart systems to give our clients contemporary design, function and peace of mind.',
       },
     ] as L[],
     activitiesTitle: { bg: 'Нашата дейност', en: 'What we do' },

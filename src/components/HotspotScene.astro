@@ -43,7 +43,7 @@ const more = lang === 'bg' ? 'Виж продукта' : 'View product';
 const moreCat = lang === 'bg' ? 'Виж системите' : 'View the systems';
 const meta = img(image);
 const ratio = meta ? `aspect-ratio:${meta.width}/${meta.height}` : undefined;
-// On a ~358px-wide phone image, would any two 30px dots overlap? Then phones rely on the numbered legend instead.
+// On a ~358px-wide phone image, would any two 30px dots overlap? Then phones get smaller markers.
 const aspect = meta ? meta.width / meta.height : 16 / 9;
 const W = 358;
 const crowded = hotspots.some((a, i) =>
@@ -288,8 +288,11 @@ const crowded = hotspots.some((a, i) =>
     .scene-legend li.is-active {
       background: var(--mist);
     }
-    .dots-crowded .hs {
-      display: none;
+    /* close-set points get smaller markers, so the numbers in the legend still have something to point to */
+    .dots-crowded .hs-dot {
+      width: 24px;
+      height: 24px;
+      font-size: 0.72rem;
     }
     .hs-card {
       display: none !important;

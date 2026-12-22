@@ -106,6 +106,7 @@ const T = {
 
 <style>
   .cmp-needs {
+    min-width: 0; /* fieldsets grow to their content by default */
     margin: 0 0 var(--s-6);
     padding: 0;
     border: 0;
@@ -139,7 +140,7 @@ const T = {
     border-bottom: 1px solid var(--hair);
   }
   .cmp-name {
-    width: 25%;
+    width: 24%;
   }
   .cmp-n {
     display: flex;
@@ -147,17 +148,17 @@ const T = {
     gap: 1.1rem;
   }
   .cmp-name a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 44px;
+    /* inline, so the arrow follows the last word when a name wraps; the padding keeps a 44px target */
+    padding-block: 0.7rem;
     font-family: var(--font-display);
     font-size: var(--step-1);
     line-height: 1.15;
     text-decoration: none;
   }
   .cmp-name a :global(svg) {
-    flex: none;
+    display: inline-block;
+    vertical-align: -0.12em;
+    margin-left: 0.5rem;
     transition: transform 0.3s var(--ease);
   }
   .cmp-name a:hover {
@@ -197,8 +198,29 @@ const T = {
     color: var(--muted);
   }
   .cmp-best {
-    width: 24%;
+    width: 22%;
     padding-right: 0;
+  }
+  @media (max-width: 700px) {
+    /* one row that scrolls sideways instead of five rows of buttons */
+    .cmp-needs {
+      margin-inline: calc(-1 * var(--gutter));
+    }
+    .cmp-needs .chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px var(--gutter);
+      scroll-padding-inline: var(--gutter);
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 40px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 40px), transparent 100%);
+    }
+    .cmp-needs .chips::-webkit-scrollbar {
+      display: none;
+    }
+    .cmp-needs .chip {
+      flex: none;
+    }
   }
   @media (max-width: 999px) {
     .cmp-table,
@@ -240,6 +262,10 @@ const T = {
     .cmp-table td::before {
       content: attr(data-label);
       color: var(--muted);
+    }
+    /* a third text fact takes the full row instead of leaving a gap beside it */
+    .cmp-table td:nth-child(4):not(.yn) {
+      grid-column: 1 / -1;
     }
     .cmp-table .cmp-best {
       grid-column: 1 / -1;

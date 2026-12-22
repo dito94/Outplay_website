@@ -121,7 +121,7 @@ const jsonLd = {
     <div class="wrap cats-head">
       <SectionHead id="cats-title" title={t(home.categories.title, lang)} intro={t(home.categories.intro, lang)} split />
     </div>
-    <div class="panels" data-panels>
+    <div class="panels" data-panels data-fab-avoid>
       {
         cats.map((c, i) => (
           <article class:list={['panel', { 'is-open': i === 0 }]} data-panel>
@@ -130,7 +130,7 @@ const jsonLd = {
                 src={`categories/${c.id}.jpg`}
                 lang={lang}
                 position={panelFocus[c.id]}
-                sizes="(min-width: 1000px) max(64vw, 1640px), max(100vw, 780px)"
+                sizes="(min-width: 1000px) max(64vw, 1640px), max(140vw, 1130px)"
               />
             </div>
             <div class="panel-body">
@@ -200,7 +200,7 @@ const jsonLd = {
   <!-- Process: six real steps beside a finished project -->
   <section class="process mist" aria-labelledby="process-title">
     <div class="process-media media" data-louvre>
-      <Img src="products/guillotine/gallery-04.jpg" lang={lang} sizes="(min-width: 1000px) 46vw, 100vw" position="50% 60%" />
+      <Img src="home/mood-03.jpg" lang={lang} sizes="(min-width: 1000px) max(46vw, 150vh), 100vw" position="38% 50%" />
     </div>
     <div class="process-main">
       <SectionHead id="process-title" title={t(home.process.title, lang)} intro={t(home.process.intro, lang)} />
@@ -208,7 +208,7 @@ const jsonLd = {
         {
           home.process.steps.map((s, i) => (
             <li class="step">
-              <span class="step-n num" aria-hidden="true">{i + 1}</span>
+              <span class="step-n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <div>
                 <h3 class="step-title">{t(s.title, lang)}</h3>
                 <p class="step-text">{t(s.text, lang)}</p>
@@ -707,8 +707,12 @@ const jsonLd = {
     display: grid;
     grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
   }
+  /* stays in view while the steps scroll past, so the photo is never stretched to the height of the list */
   .process-media {
-    min-height: 100%;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: min(100svh, 1130px);
   }
   .process-media :global(img) {
     position: absolute;
@@ -752,7 +756,8 @@ const jsonLd = {
       grid-template-columns: minmax(0, 1fr);
     }
     .process-media {
-      min-height: 0;
+      position: relative;
+      height: auto;
       aspect-ratio: 16 / 10;
     }
     .process-main {

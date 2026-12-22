@@ -137,7 +137,8 @@ const jsonLd = {
     <figure class="c-map" aria-labelledby="c-map-title">
       <div class="c-map-frame">
         <div class="c-map-fallback" data-map-facade>
-          <p class="c-map-addr">{address}</p>
+          <h2 id="c-map-title" class="c-map-addr">{t(P.mapTitle, lang)}</h2>
+          <p class="c-map-street">{address}</p>
           <button type="button" class="btn" data-map-load data-src={mapSrc} data-title={`${t(P.mapTitle, lang)}: ${address}`}>
             <Icon name="pin" size={20} />
             {t(T.showMap, lang)}
@@ -145,9 +146,6 @@ const jsonLd = {
           <p class="c-map-note small">{t(T.mapNote, lang)}</p>
         </div>
       </div>
-      <figcaption class="c-map-cap">
-        <span id="c-map-title" class="c-map-title">{t(P.mapTitle, lang)}</span>
-      </figcaption>
     </figure>
 
     <section class="mist c-inquiry" id="inquiry" aria-labelledby="inquiry-title">
@@ -265,6 +263,9 @@ const jsonLd = {
     align-items: center;
     gap: var(--s-3);
   }
+  .c-address {
+    flex-wrap: nowrap;
+  }
   .c-big {
     font-family: var(--font-display);
     font-size: clamp(2.1rem, 1.5rem + 2.3vw, 3.5rem);
@@ -324,7 +325,6 @@ const jsonLd = {
     grid-area: map;
     margin: 0;
     display: grid;
-    grid-template-rows: 1fr auto;
     min-height: 420px;
   }
   .c-map-frame {
@@ -337,7 +337,7 @@ const jsonLd = {
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template-rows: 1fr auto auto;
+    grid-template-rows: auto 1fr auto auto;
     justify-items: start;
     gap: var(--s-4);
     padding: clamp(1.5rem, 1rem + 2.4vw, 3.5rem);
@@ -355,6 +355,10 @@ const jsonLd = {
     max-width: 14ch;
     text-wrap: balance;
   }
+  .c-map-street {
+    color: #fff;
+    font-size: var(--step-1);
+  }
   .c-map-note {
     max-width: 34ch;
   }
@@ -371,13 +375,6 @@ const jsonLd = {
   .c-map-frame:focus-within iframe {
     filter: grayscale(0.2);
   }
-  .c-map-cap {
-    padding-top: var(--s-3);
-  }
-  .c-map-title {
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-  }
   @media (max-width: 1000px) {
     .c-body {
       grid-template-columns: minmax(0, 1fr);
@@ -391,8 +388,11 @@ const jsonLd = {
       min-height: 0;
     }
     .c-map-frame {
-      min-height: 300px;
-      aspect-ratio: 16 / 9;
+      min-height: clamp(300px, 46vw, 420px);
+    }
+    .c-map-fallback {
+      position: relative;
+      min-height: inherit;
     }
   }
 

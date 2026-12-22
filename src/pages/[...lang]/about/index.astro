@@ -39,6 +39,8 @@ const missionText = t(about.mission.text, lang);
 const [missionLead, ...missionMore] = missionText.split(/(?<=\.)\s+/);
 const missionRest = missionMore.join(' ');
 const [storyFirst, ...storyRest] = about.story;
+// the first sentence is the lead, the rest of the paragraph joins the body copy
+const [storyLead, ...storyLeadRest] = t(storyFirst, lang).split(/(?<=\.)\s+/);
 
 // The photos below are cropped into taller frames (object-fit: cover), so `sizes` asks for
 // max(frame width, frame height × photo aspect): each width is scaled by max(1, photo aspect / frame aspect).
@@ -79,8 +81,9 @@ const valuesSizes = `(min-width: 1000px) ${fit('home/mood-02.jpg', 0.8, 42)}vw, 
     <div class="ab-story">
       <div class="ab-story-copy" data-reveal>
         <h2 id="story-title" class="h2">{t(T.storyTitle, lang)}</h2>
-        <p class="ab-story-lead">{t(storyFirst, lang)}</p>
+        <p class="ab-story-lead">{storyLead}</p>
         <div class="prose ab-story-more">
+          {storyLeadRest.length > 0 && <p>{storyLeadRest.join(' ')}</p>}
           {storyRest.map((p) => <p>{t(p, lang)}</p>)}
         </div>
       </div>

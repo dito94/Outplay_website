@@ -471,6 +471,14 @@ textarea {
   gap: var(--s-3);
 }
 
+button.link-arrow {
+  padding-inline: 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
 .link-arrow {
   display: inline-flex;
   align-items: center;

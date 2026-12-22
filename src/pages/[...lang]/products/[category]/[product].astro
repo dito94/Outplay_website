@@ -80,6 +80,8 @@ const T = {
     bg: 'С двата мотора на Infinity ламелите се завъртат от 0° до 120° и се прибират напълно в единия край, а небето се открива. Изберете условия, за да видите разликата.',
     en: 'On the twin-motor Infinity the louvres turn from 0° to 120° and retract fully to one end, opening the roof to the sky. Pick the conditions to see the difference.',
   },
+  allPhotos: { bg: 'Отворете всички {count} снимки', en: 'Open all {count} photos' },
+  readMore: { bg: 'Прочетете повече', en: 'Read more' },
   galleryIntro: {
     bg: 'Снимки и визуализации на {name}. Отворете изображение, за да го разгледате в цял размер.',
     en: 'Photos and visualisations of {name}. Open any image to view it full size.',
@@ -163,6 +165,7 @@ const techWithHotspots = hasTech && hotspots.length > 0;
 const featuresInTech = hasTech && !techWithHotspots;
 const lamellaSeries = product.id === 'balance' ? 'balance' : product.id === 'infinity' ? 'infinity' : undefined;
 const hasGallery = galleryImages.length > 0;
+const photoCount = new Set([...Object.keys(zoomHref), ...galleryImages]).size;
 
 // Video: a real YouTube link gets its own band with the click-to-load player (poster from an unused photo,
 // or a dark plate); any other link (the catalogue's generic outplay.bg/video page) is a compact link row
@@ -307,9 +310,19 @@ const jsonLd = {
           <div class="row-text" data-reveal>
             {r.intro ? <h2 class="sr-only">{t(T.navOverview, lang)}</h2> : <h2 class="row-title">{t(r.heading, lang)}</h2>}
             <div class:list={['prose', { 'has-lead': r.lead }]}>
-              {r.paragraphs.map((p) => (
-                <p>{t(p, lang)}</p>
-              ))}
+              <p>{t(r.paragraphs[0], lang)}</p>
+              {r.paragraphs.length > 1 && (
+                <>
+                  <button type="button" class="link-arrow fold-btn" aria-expanded="false" data-fold-btn>
+                    {t(T.readMore, lang)} <Icon name="chevron-down" size={16} />
+                  </button>
+                  <div class="fold-rest">
+                    {r.paragraphs.slice(1).map((p) => (
+                      <p>{t(p, lang)}</p>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </div>
           <div class="row-media media" style={`aspect-ratio:${r.ratio.toFixed(3)}`} data-louvre>
@@ -373,7 +386,7 @@ const jsonLd = {
             )}
           </div>
           {videoSpot === 'technology' && videoUrl && product.video && (
-            <div class="p-vlink">
+            <div class="p-vlink" data-fab-avoid>
               <VideoEmbed lang={lang} url={videoUrl} title={t(product.video.title, lang)} id={`${product.id}-video`} />
             </div>
           )}
@@ -479,7 +492,7 @@ const jsonLd = {
       }
       {
         videoSpot === 'specs' && videoUrl && product.video && (
-          <div class="p-vlink">
+          <div class="p-vlink" data-fab-avoid>
             <VideoEmbed lang={lang} url={videoUrl} title={t(product.video.title, lang)} id={`${product.id}-video`} />
           </div>
         )
@@ -492,10 +505,14 @@ const jsonLd = {
     hasGallery && (
       <section id="gallery" data-sn-section="gallery" class:list={['section', band.gallery]} aria-labelledby="gallery-title">
         <div class="wrap">
-          <SectionHead id="gallery-title" title={t(ui.product.gallery, lang)} intro={fmt(t(T.galleryIntro, lang), sentence)} />
+          <SectionHead id="gallery-title" title={t(ui.product.gallery, lang)} intro={fmt(t(T.galleryIntro, lang), sentence)} split>
+            <button type="button" class="link-arrow g-all" data-lightbox-open="product">
+              {fmt(t(T.allPhotos, lang), { count: photoCount })} <Icon name="arrow-right" size={16} />
+            </button>
+          </SectionHead>
           <ProductGallery lang={lang} images={galleryImages} group="product" name={name} />
           {videoSpot === 'gallery' && videoUrl && product.video && (
-            <div class="p-vlink">
+            <div class="p-vlink" data-fab-avoid>
               <VideoEmbed lang={lang} url={videoUrl} title={t(product.video.title, lang)} id={`${product.id}-video`} />
             </div>
           )}
@@ -575,6 +592,18 @@ const jsonLd = {
   <StickyCta lang={lang} href="#inquiry" />
 </Base>
 
+<script>
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-fold-btn]');
+    if (!btn) return;
+    btn.setAttribute('aria-expanded', 'true');
+    // the button disappears, so keyboard and screen-reader users continue at the text it revealed
+    const rest = btn.nextElementSibling as HTMLElement | null;
+    rest?.setAttribute('tabindex', '-1');
+    rest?.focus({ preventScroll: true });
+  });
+</script>
+
 <style>
   /* Hero */
   .p-hero {
@@ -626,6 +655,9 @@ const jsonLd = {
     font-weight: 600;
     text-decoration: none;
   }
+  .p-ctas {
+    column-gap: var(--s-3);
+  }
   .p-phone:hover {
     text-decoration: underline;
   }
@@ -637,9 +669,16 @@ const jsonLd = {
   }
   @media (min-width: 1000px) {
     .is-wide .p-lines {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: var(--s-8);
       align-items: end;
+    }
+    /* wide enough for both buttons and the phone number on one line */
+    @media (min-width: 1240px) {
+      .is-wide .p-lines {
+        grid-template-columns: minmax(0, 1fr) 37.5rem;
+        gap: var(--s-6);
+      }
     }
     .is-wide .p-side {
       padding-bottom: 0.4rem;
@@ -768,6 +807,44 @@ const jsonLd = {
     padding-left: clamp(2rem, 6vw, 7rem);
     padding-right: var(--side);
   }
+  /* on wide screens the page margin eats into the text column, so it gets a larger share */
+  @media (min-width: 1600px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .row.flip {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  /* phones: the first paragraph, the rest on request (needs JS; without it everything is open) */
+  .fold-btn {
+    display: none;
+  }
+  .fold-rest {
+    display: grid;
+    gap: inherit;
+  }
+  .prose:has(> .fold-rest) > .fold-rest {
+    margin-top: 1em;
+  }
+  .fold-rest > :global(p + p) {
+    margin-top: 1em;
+  }
+  @media (max-width: 700px) {
+    :global(html.js) .fold-btn {
+      display: inline-flex;
+      margin-top: var(--s-3);
+    }
+    :global(html.js) .fold-btn + .fold-rest {
+      display: none;
+    }
+    :global(html.js) .fold-btn[aria-expanded='true'] {
+      display: none;
+    }
+    :global(html.js) .fold-btn[aria-expanded='true'] + .fold-rest {
+      display: grid;
+    }
+  }
   .row-media {
     width: 100%;
     max-height: 86svh;
@@ -783,7 +860,7 @@ const jsonLd = {
     color: var(--muted);
   }
   /* A short opening paragraph (≤ 200 characters) is set as a display-type lead */
-  .prose.has-lead p:first-child {
+  .prose.has-lead > p:first-child {
     font-family: var(--font-display);
     font-weight: 300;
     font-size: clamp(1.45rem, 1.2rem + 1.1vw, 2.2rem);

@@ -50,12 +50,12 @@ export const diagramHotspots: Record<string, Hotspot[]> = {
     { x: 92.6, y: 17.7, label: { bg: 'Прахово боядисана алуминиева конструкция', en: 'Powder-coated aluminium structure' } },
   ],
   'vertical-zip': [
-    { x: 23.2, y: 21.8, label: { bg: 'Вграден корпус', en: 'Recessed cassette' } },
-    { x: 19.9, y: 27.4, label: { bg: 'Напълно скрит механизъм (вграден монтаж)', en: 'Fully concealed mechanism (recessed installation)' } },
-    { x: 14.3, y: 34.9, label: { bg: 'Вграден релсов профил', en: 'Recessed guide rail' } },
-    { x: 47.2, y: 68.0, label: { bg: 'Външен корпус', en: 'Surface-mounted cassette' } },
-    { x: 49.5, y: 73.8, label: { bg: 'Напълно скрит механизъм (външен монтаж)', en: 'Fully concealed mechanism (surface installation)' } },
-    { x: 55.1, y: 81.1, label: { bg: 'Външен релсов профил', en: 'Surface-mounted guide rail' } },
+    { x: 22.8, y: 17.6, label: { bg: 'Вграден корпус', en: 'Recessed cassette' } },
+    { x: 19.6, y: 27.0, label: { bg: 'Напълно скрит механизъм (вграден монтаж)', en: 'Fully concealed mechanism (recessed installation)' } },
+    { x: 14.4, y: 38.6, label: { bg: 'Вграден релсов профил', en: 'Recessed guide rail' } },
+    { x: 47.6, y: 65.6, label: { bg: 'Външен корпус', en: 'Surface-mounted cassette' } },
+    { x: 50.2, y: 75.2, label: { bg: 'Напълно скрит механизъм (външен монтаж)', en: 'Fully concealed mechanism (surface installation)' } },
+    { x: 55.2, y: 85.2, label: { bg: 'Външен релсов профил', en: 'Surface-mounted guide rail' } },
   ],
 };
 
@@ -66,8 +66,8 @@ export const diagramHotspots: Record<string, Hotspot[]> = {
  */
 export const houseHotspots: Hotspot[] = [
   {
-    x: 30.3,
-    y: 9.9,
+    x: 37.0,
+    y: 15.6,
     label: { bg: 'Автоматична пергола с подвижен стъклен покрив', en: 'Automated pergola with a retractable glass roof' },
     productId: 'automatic-glass-roof',
     categoryId: 'bioclimatic-pergolas',

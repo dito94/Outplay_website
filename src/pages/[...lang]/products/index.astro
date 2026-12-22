@@ -206,6 +206,22 @@ const itemList = {
     align-items: baseline;
     gap: var(--s-3) var(--s-5);
   }
+  /* between phones and desktops the row would be cut off: separate buttons that wrap */
+  @media (min-width: 601px) and (max-width: 1000px) {
+    .seg {
+      width: auto;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+      border: 0;
+      background: transparent;
+    }
+    .seg-btn,
+    .seg-btn:last-child {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      min-height: 46px;
+    }
+  }
   @media (max-width: 860px) {
     .pi-intro {
       grid-template-columns: minmax(0, 1fr);
