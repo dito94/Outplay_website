@@ -1,6 +1,7 @@
 ---
 // Interactive cross-section of a bioclimatic lamella roof (catalogue: 0°–120° rotation; Infinity also retracts).
 import type { Lang } from '../data/types';
+import Icon from './Icon.astro';
 
 interface Props {
   lang: Lang;
@@ -84,6 +85,13 @@ const L = {
     bg: 'Схема в разрез на покрив с алуминиеви ламели',
     en: 'Cross-section diagram of an aluminium louvre roof',
   },
+  scene: {
+    bg: 'Триизмерен модел на пергола с алуминиеви ламели над тераса с мебели. Слънцето минава между ламелите и рисува ивици светлина по пода.',
+    en: 'A 3D model of a louvred pergola over a furnished terrace. Sunlight passes between the louvres and draws stripes of light on the floor.',
+  },
+  left: { bg: 'Завърти изгледа наляво', en: 'Turn the view left' },
+  right: { bg: 'Завърти изгледа надясно', en: 'Turn the view right' },
+  drag: { bg: 'Плъзнете изображението, за да го завъртите', en: 'Drag the image to turn it' },
 };
 const N = 10;
 const lamellas = Array.from({ length: N }, (_, i) => 112 + i * 64);
@@ -94,218 +102,282 @@ const drops = Array.from({ length: 26 }, (_, i) => ({
 }));
 ---
 
-<div class="lam-demo" data-lamella data-mode={start} data-series={series} id={id} data-manual={lang === 'bg' ? 'Плавна ротация от 0° до 120° – намерете точния баланс между светлина, сянка и проветрение.' : 'Smooth rotation from 0° to 120° lets you find the exact balance of light, shade and airflow.'}>
-  <div class="lam-controls">
-    <p class="lam-k" id={`${id}-modes`}>{L.modes[lang]}</p>
-    <div class="lam-modes" role="radiogroup" aria-labelledby={`${id}-modes`}>
-      {
-        modes.map((m) => (
-          <button
-            type="button"
-            role="radio"
-            aria-checked={m.id === start ? 'true' : 'false'}
-            tabindex={m.id === start ? 0 : -1}
-            data-mode-btn={m.id}
-            data-angle={m.angle}
-            data-retract={m.retract ? '1' : undefined}
-            data-desc={m.text[lang]}
-            class:list={['lam-mode', { 'lam-mode-inf': m.retract }]}
-          >
-            {m.label[lang]}
-          </button>
-        ))
-      }
-    </div>
-
-    <div class="lam-readout">
-      <span class="lam-deg num" data-deg aria-hidden="true">
-        {startMode.retract ? '—' : `${startMode.angle}°`}
-      </span>
-      <p class="lam-text" data-lam-text aria-live="polite">{startMode.text[lang]}</p>
-    </div>
-
-    <label class="lam-range-wrap" for={`${id}-range`}>
-      <span class="lam-k">{L.angle[lang]}</span>
-      <input
-        id={`${id}-range`}
-        class="lam-range"
-        type="range"
-        min="0"
-        max="120"
-        step="1"
-        value={startMode.angle}
-        data-range
-        aria-valuetext={`${startMode.angle}°`}
-      />
-      <span class="lam-scale num" aria-hidden="true"><span>0°</span><span>30°</span><span>60°</span><span>90°</span><span>120°</span></span>
-    </label>
-
-    <ul class="lam-series small">
-      <li class:list={{ dim: series === 'infinity' }}>{L.balance[lang]}</li>
-      <li class:list={{ dim: series === 'balance' }}>{L.infinity[lang]}</li>
-    </ul>
-  </div>
-
-  <figure class="lam-figure">
-    <svg viewBox="0 0 800 440" role="img" aria-label={L.figure[lang]}>
-      <defs>
-        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#1b1d20"></stop>
-          <stop offset="1" stop-color="#0f1012"></stop>
-        </linearGradient>
-        <linearGradient id={`${id}-lam`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#c9cdd1"></stop>
-          <stop offset="0.45" stop-color="#7d8287"></stop>
-          <stop offset="1" stop-color="#3d4146"></stop>
-        </linearGradient>
-        <clipPath id={`${id}-clip`}><rect x="0" y="0" width="800" height="440"></rect></clipPath>
-      </defs>
-      <rect x="0" y="0" width="800" height="440" fill={`url(#${id}-sky)`}></rect>
-      <g clip-path={`url(#${id}-clip)`}>
-        <!-- sun + rays -->
-        <g class="fx-sun">
-          <circle cx="120" cy="58" r="26" fill="#f9c823"></circle>
-        </g>
-        <g class="fx-rays">
-          {
-            lamellas.map((x) => (
-              <polygon
-                class="ray"
-                points={`${x + 26},206 ${x + 58},206 ${x + 58 + 70},404 ${x + 26 + 70},404`}
-                fill="#f9c823"
-              />
-            ))
-          }
-        </g>
-        <!-- light stripes on the floor -->
-        <g class="fx-floor">
-          {lamellas.map((x) => <rect class="spot" x={x + 70 + 20} y="404" width="36" height="6" fill="#f9c823" />)}
-        </g>
-        <!-- rain -->
-        <g class="fx-rain">
-          {
-            drops.map((d) => (
-              <line
-                x1={d.x}
-                y1="-20"
-                x2={d.x - 4}
-                y2={-20 + d.len}
-                stroke="#9fb6cc"
-                stroke-width="2"
-                stroke-linecap="round"
-                style={`animation-delay:${d.d}s`}
-              />
-            ))
-          }
-        </g>
-        <!-- warm air -->
-        <g class="fx-air" fill="none" stroke="#d9dde0" stroke-width="2" stroke-linecap="round">
-          {
-            [180, 310, 440, 570, 680].map((x, i) => (
-              <path d={`M${x} 380 C ${x - 18} 340, ${x + 18} 300, ${x} 260 S ${x - 18} 180, ${x} 120`} style={`animation-delay:${i * 0.35}s`} />
-            ))
-          }
-        </g>
-      </g>
-      <!-- structure -->
-      <rect x="64" y="186" width="672" height="14" fill="#2b2f33"></rect>
-      <rect x="64" y="200" width="18" height="204" fill="#2b2f33"></rect>
-      <rect x="718" y="200" width="18" height="204" fill="#2b2f33"></rect>
-      <rect x="64" y="186" width="672" height="2" fill="#5a5f64"></rect>
-      <!-- lamellas -->
-      <g class="lams">
-        {
-          lamellas.map((x, i) => (
-            <g transform={`translate(${x} 206)`}>
-              <g class="lam" style={`--i:${i}`}>
-                <path
-                  d="M-34 0 C-34 -5 -24 -7 -2 -6.5 C20 -6 34 -4.5 34 0 C34 4.5 20 5.5 0 5.5 C-22 5.5 -34 5 -34 0Z"
-                  fill={`url(#${id}-lam)`}
-                />
-              </g>
+<div
+  class="lam-demo"
+  data-lamella
+  data-mode={start}
+  data-series={series}
+  id={id}
+  data-manual={lang === 'bg' ? 'Плавна ротация от 0° до 120° – намерете точния баланс между светлина, сянка и проветрение.' : 'Smooth rotation from 0° to 120° lets you find the exact balance of light, shade and airflow.'}
+>
+  <div class="lam-grid">
+    <figure class="lam-figure">
+      <div class="lam-stage" data-lam-stage>
+        <svg class="lam-svg" viewBox="0 0 800 440" role="img" aria-label={L.figure[lang]} data-lam-svg>
+          <defs>
+            <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1b1d20"></stop>
+              <stop offset="1" stop-color="#0f1012"></stop>
+            </linearGradient>
+            <linearGradient id={`${id}-lam`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c9cdd1"></stop>
+              <stop offset="0.45" stop-color="#7d8287"></stop>
+              <stop offset="1" stop-color="#3d4146"></stop>
+            </linearGradient>
+            <clipPath id={`${id}-clip`}><rect x="0" y="0" width="800" height="440"></rect></clipPath>
+          </defs>
+          <rect x="0" y="0" width="800" height="440" fill={`url(#${id}-sky)`}></rect>
+          <g clip-path={`url(#${id}-clip)`}>
+            <!-- sun + rays -->
+            <g class="fx-sun">
+              <circle cx="120" cy="58" r="26" fill="#f9c823"></circle>
             </g>
-          ))
-        }
-      </g>
-      <!-- floor -->
-      <rect x="0" y="404" width="800" height="36" fill="#17181a"></rect>
-      <rect x="0" y="404" width="800" height="1" fill="#3a3d41"></rect>
-    </svg>
-  </figure>
+            <g class="fx-rays">
+              {
+                lamellas.map((x) => (
+                  <polygon
+                    class="ray"
+                    points={`${x + 26},206 ${x + 58},206 ${x + 58 + 70},404 ${x + 26 + 70},404`}
+                    fill="#f9c823"
+                  />
+                ))
+              }
+            </g>
+            <!-- light stripes on the floor -->
+            <g class="fx-floor">
+              {lamellas.map((x) => <rect class="spot" x={x + 70 + 20} y="404" width="36" height="6" fill="#f9c823" />)}
+            </g>
+            <!-- rain -->
+            <g class="fx-rain">
+              {
+                drops.map((d) => (
+                  <line
+                    x1={d.x}
+                    y1="-20"
+                    x2={d.x - 4}
+                    y2={-20 + d.len}
+                    stroke="#9fb6cc"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    style={`animation-delay:${d.d}s`}
+                  />
+                ))
+              }
+            </g>
+            <!-- warm air -->
+            <g class="fx-air" fill="none" stroke="#d9dde0" stroke-width="2" stroke-linecap="round">
+              {
+                [180, 310, 440, 570, 680].map((x, i) => (
+                  <path d={`M${x} 380 C ${x - 18} 340, ${x + 18} 300, ${x} 260 S ${x - 18} 180, ${x} 120`} style={`animation-delay:${i * 0.35}s`} />
+                ))
+              }
+            </g>
+          </g>
+          <!-- structure -->
+          <rect x="64" y="186" width="672" height="14" fill="#2b2f33"></rect>
+          <rect x="64" y="200" width="18" height="204" fill="#2b2f33"></rect>
+          <rect x="718" y="200" width="18" height="204" fill="#2b2f33"></rect>
+          <rect x="64" y="186" width="672" height="2" fill="#5a5f64"></rect>
+          <!-- lamellas -->
+          <g class="lams">
+            {
+              lamellas.map((x, i) => (
+                <g transform={`translate(${x} 206)`}>
+                  <g class="lam" style={`--i:${i}`}>
+                    <path
+                      d="M-34 0 C-34 -5 -24 -7 -2 -6.5 C20 -6 34 -4.5 34 0 C34 4.5 20 5.5 0 5.5 C-22 5.5 -34 5 -34 0Z"
+                      fill={`url(#${id}-lam)`}
+                    />
+                  </g>
+                </g>
+              ))
+            }
+          </g>
+          <!-- floor -->
+          <rect x="0" y="404" width="800" height="36" fill="#17181a"></rect>
+          <rect x="0" y="404" width="800" height="1" fill="#3a3d41"></rect>
+        </svg>
+        <canvas class="lam-canvas" data-lam-canvas role="img" aria-label={L.scene[lang]} hidden></canvas>
+        <div class="lam-orbit" data-lam-orbit hidden>
+          <button type="button" class="lam-orbit-btn" data-lam-rotate="-1" aria-label={L.left[lang]} title={L.left[lang]}>
+            <Icon name="chevron-left" size={20} />
+          </button>
+          <button type="button" class="lam-orbit-btn" data-lam-rotate="1" aria-label={L.right[lang]} title={L.right[lang]}>
+            <Icon name="chevron-right" size={20} />
+          </button>
+        </div>
+      </div>
+      <figcaption class="lam-hint small" data-lam-hint>{L.drag[lang]}</figcaption>
+    </figure>
+
+    <div class="lam-panel">
+      <div class="lam-readout">
+        <span class="lam-deg num" data-deg aria-hidden="true">
+          {startMode.retract ? '—' : `${startMode.angle}°`}
+        </span>
+        <p class="lam-text" data-lam-text aria-live="polite">{startMode.text[lang]}</p>
+      </div>
+
+      <label class="lam-range-wrap" for={`${id}-range`}>
+        <span class="lam-k">{L.angle[lang]}</span>
+        <input
+          id={`${id}-range`}
+          class="lam-range"
+          type="range"
+          min="0"
+          max="120"
+          step="1"
+          value={startMode.angle}
+          data-range
+          aria-valuetext={`${startMode.angle}°`}
+        />
+        <span class="lam-scale num" aria-hidden="true"><span>0°</span><span>30°</span><span>60°</span><span>90°</span><span>120°</span></span>
+      </label>
+
+      <div class="lam-modes-wrap">
+        <p class="lam-k" id={`${id}-modes`}>{L.modes[lang]}</p>
+        <div class="lam-modes" role="radiogroup" aria-labelledby={`${id}-modes`}>
+          {
+            modes.map((m) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked={m.id === start ? 'true' : 'false'}
+                tabindex={m.id === start ? 0 : -1}
+                data-mode-btn={m.id}
+                data-angle={m.angle}
+                data-retract={m.retract ? '1' : undefined}
+                data-desc={m.text[lang]}
+                class:list={['lam-mode', { 'lam-mode-inf': m.retract }]}
+              >
+                <span class="lam-mode-l">{m.label[lang]}</span>
+                <span class="lam-mode-v num" aria-hidden="true">{m.retract ? 'Infinity' : `${m.angle}°`}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <ul class="lam-series small">
+        <li class:list={{ dim: series === 'infinity' }}>{L.balance[lang]}</li>
+        <li class:list={{ dim: series === 'balance' }}>{L.infinity[lang]}</li>
+      </ul>
+    </div>
+  </div>
 </div>
 
 <style>
   .lam-demo {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
-    gap: var(--s-7);
-    align-items: center;
     --a: 60deg;
     --open: 0.5;
+    container-type: inline-size;
   }
-  .lam-controls {
+  .lam-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+  }
+  .lam-figure {
+    margin: 0;
+    display: grid;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+  .lam-stage {
+    position: relative;
+    aspect-ratio: 4 / 3.3;
+    background: #111214;
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+  .lam-svg,
+  .lam-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .lam-canvas {
+    touch-action: pan-y;
+    cursor: grab;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+  }
+  .lam-canvas:active {
+    cursor: grabbing;
+  }
+  .lam-demo.is-3d .lam-canvas {
+    opacity: 1;
+  }
+  .lam-demo.is-3d .lam-svg {
+    visibility: hidden;
+  }
+  .lam-orbit {
+    position: absolute;
+    right: var(--s-3);
+    bottom: var(--s-3);
+    display: flex;
+    gap: 1px;
+  }
+  .lam-orbit[hidden] {
+    display: none;
+  }
+  .lam-orbit-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: #fff;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .lam-orbit-btn:hover {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .lam-hint {
+    color: var(--muted);
+    margin: 0;
+  }
+  /* space is kept for the hint so nothing moves when the 3D view arrives */
+  .lam-demo:not(.is-3d) .lam-hint {
+    visibility: hidden;
+  }
+
+  .lam-panel {
     display: grid;
     gap: var(--s-5);
     align-content: start;
+    min-width: 0;
   }
   .lam-k {
     font-size: var(--step--1);
     font-weight: 600;
     color: var(--muted);
   }
-  .lam-modes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-  .lam-mode {
-    min-height: 44px;
-    padding: 0.5rem 1rem;
-    border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
-    border-radius: var(--radius);
-    background: transparent;
-    color: var(--fg);
-    font-size: var(--step--1);
-    font-weight: 500;
-    transition:
-      background-color 0.2s var(--ease),
-      color 0.2s var(--ease),
-      border-color 0.2s var(--ease);
-  }
-  .lam-mode:hover {
-    border-color: var(--fg);
-  }
-  .lam-mode[aria-checked='true'] {
-    background: var(--yellow);
-    border-color: var(--yellow);
-    color: var(--ink);
-  }
-  .lam-mode-inf::after {
-    content: ' · Infinity';
-    font-weight: 400;
-    opacity: 0.7;
-  }
-  [data-series='balance'] .lam-mode-inf {
-    display: none;
-  }
   .lam-readout {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--s-5);
+    gap: var(--s-4);
     align-items: start;
-    min-height: 7.5rem;
+    min-height: 5.6rem;
   }
   .lam-deg {
     font-family: var(--font-display);
     font-weight: 300;
-    font-size: clamp(3.5rem, 2.6rem + 3vw, 5.5rem);
-    line-height: 0.9;
+    font-size: clamp(3.25rem, 2.4rem + 3vw, 5.75rem);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
     color: var(--yellow);
-    min-width: 3.2ch;
+    min-width: 2.9ch;
   }
   .lam-text {
-    padding-top: 0.4rem;
+    font-size: var(--step--1);
     max-width: 40ch;
+    margin: 0;
   }
   .lam-range-wrap {
     display: grid;
@@ -313,14 +385,71 @@ const drops = Array.from({ length: 26 }, (_, i) => ({
   }
   .lam-range {
     width: 100%;
+    height: 32px;
+    margin: 0;
     accent-color: var(--yellow);
-    height: 28px;
+    touch-action: pan-y;
   }
   .lam-scale {
     display: flex;
     justify-content: space-between;
     font-size: var(--step--2);
     color: var(--muted);
+  }
+  .lam-modes-wrap {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .lam-modes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--hair);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .lam-mode {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    min-height: 48px;
+    padding: 0.55rem 0.85rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-align: left;
+    line-height: 1.2;
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .lam-mode:hover {
+    background: var(--surface);
+  }
+  .lam-mode-v {
+    font-size: var(--step--2);
+    font-weight: 400;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .lam-mode[aria-checked='true'] {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .lam-mode[aria-checked='true'] .lam-mode-v {
+    color: var(--ink);
+  }
+  [data-series='balance'] .lam-mode-inf {
+    display: none;
+  }
+  /* odd count on Balance: last button spans the row */
+  [data-series='balance'] .lam-mode:nth-last-child(2) {
+    grid-column: 1 / -1;
   }
   .lam-series {
     list-style: none;
@@ -342,10 +471,71 @@ const drops = Array.from({ length: 26 }, (_, i) => ({
   .lam-series li.dim {
     opacity: 0.72;
   }
-  .lam-figure svg {
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--hair);
+
+  /* phone: scene, then a compact control block */
+  @container (max-width: 559px) {
+    .lam-grid {
+      gap: var(--s-4);
+    }
+    .lam-panel {
+      gap: var(--s-4);
+    }
+    .lam-readout {
+      min-height: 4.4rem;
+      gap: var(--s-3);
+    }
+    .lam-series {
+      display: none;
+    }
+    .lam-mode {
+      min-height: 44px;
+      padding: 0.45rem 0.7rem;
+    }
+  }
+  @container (min-width: 560px) and (max-width: 939px) {
+    .lam-stage {
+      aspect-ratio: 16 / 10;
+    }
+    .lam-modes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    [data-series='balance'] .lam-mode:nth-last-child(2) {
+      grid-column: auto;
+    }
+  }
+  /* desktop: the scene dominates, controls in a column beside it */
+  @container (min-width: 940px) {
+    .lam-grid {
+      grid-template-columns: minmax(0, 1fr) clamp(300px, 27%, 380px);
+      gap: var(--s-6);
+      align-items: stretch;
+    }
+    .lam-figure {
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+    .lam-stage {
+      aspect-ratio: auto;
+      min-height: clamp(460px, 44vw, 640px);
+    }
+    .lam-panel {
+      grid-template-rows: auto auto 1fr auto;
+      align-content: stretch;
+      gap: var(--s-5);
+    }
+    .lam-readout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-3);
+      min-height: 11.5rem;
+    }
+    .lam-modes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lam-modes-wrap {
+      align-content: end;
+    }
+    [data-series='balance'] .lam-mode:nth-last-child(2) {
+      grid-column: auto;
+    }
   }
 
   /* lamella motion */
@@ -423,27 +613,27 @@ const drops = Array.from({ length: 26 }, (_, i) => ({
       stroke-dashoffset: -64;
     }
   }
-  @media (max-width: 900px) {
-    .lam-demo {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .lam-figure {
-      order: -1;
-    }
-  }
 </style>
 
 <script>
+  import { mountPergola, whenNear, hasWebGL, type PergolaHandle } from '../lib/pergola3d/index';
+
   document.querySelectorAll<HTMLElement>('[data-lamella]').forEach((root) => {
     const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]'));
     const range = root.querySelector<HTMLInputElement>('[data-range]');
     const deg = root.querySelector<HTMLElement>('[data-deg]');
     const text = root.querySelector<HTMLElement>('[data-lam-text]');
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-lam-canvas]');
+    const svg = root.querySelector<SVGElement>('[data-lam-svg]');
+    const orbit = root.querySelector<HTMLElement>('[data-lam-orbit]');
     const W = 68;
     const S = 64;
     const openness = (a: number) => Math.max(0, Math.min(1, (S - W * Math.abs(Math.cos((a * Math.PI) / 180))) / S));
+    let scene: PergolaHandle | null = null;
+    /** what the 3D view should show, kept up to date before and after it loads */
+    const view = { angle: 60, retract: 0, light: 'day' as 'day' | 'rain' };
 
-    const apply = (angle: number, mode: string | null, label?: string) => {
+    const apply = (angle: number, mode: string | null, label?: string, animate = true) => {
       root.style.setProperty('--a', `${angle}deg`);
       root.style.setProperty('--open', openness(angle).toFixed(3));
       root.dataset.mode = mode ?? 'manual';
@@ -458,15 +648,24 @@ const drops = Array.from({ length: 26 }, (_, i) => ({
         b.setAttribute('aria-checked', String(on));
         b.tabIndex = on || (!mode && b === btns[0]) ? 0 : -1;
       });
+      view.angle = angle;
+      view.light = mode === 'rain' ? 'rain' : 'day';
+      const nextRetract = retract ? 1 : 0;
+      if (scene) {
+        // the slider answers at once; mode buttons (and leaving "open sky") glide
+        if (nextRetract !== view.retract) scene.set({ retract: nextRetract }, { animate: true });
+        scene.set({ angle, light: view.light }, { animate });
+      }
+      view.retract = nextRetract;
     };
 
     const select = (b: HTMLButtonElement, focus = false) => {
-      apply(Number(b.dataset.angle), b.dataset.modeBtn ?? null, b.textContent?.trim());
+      apply(Number(b.dataset.angle), b.dataset.modeBtn ?? null, b.querySelector('.lam-mode-l')?.textContent?.trim());
       if (text && b.dataset.desc) text.textContent = b.dataset.desc;
       if (focus) b.focus();
     };
 
-    btns.forEach((b, i) => {
+    btns.forEach((b) => {
       b.addEventListener('click', () => select(b));
       b.addEventListener('keydown', (e) => {
         const visible = btns.filter((x) => x.offsetParent !== null);
@@ -479,17 +678,49 @@ const drops = Array.from({ length: 26 }, (_, i) => ({
           select(visible[(idx - 1 + visible.length) % visible.length], true);
         }
       });
-      void i;
     });
 
     range?.addEventListener('input', () => {
       const a = Number(range.value);
       const match = btns.find((b) => !b.dataset.retract && Number(b.dataset.angle) === a);
-      apply(a, match?.dataset.modeBtn ?? null);
+      apply(a, match?.dataset.modeBtn ?? null, undefined, false);
       if (text) text.textContent = match?.dataset.desc ?? root.dataset.manual ?? '';
     });
 
     const initial = btns.find((b) => b.getAttribute('aria-checked') === 'true');
     if (initial) select(initial);
+
+    // ------------------------------------------------------------ 3D view (progressive: the SVG stays until it is ready)
+    if (!canvas || !hasWebGL()) return;
+    whenNear(root, async () => {
+      canvas.hidden = false;
+      const h = await mountPergola(canvas, {
+        view: 'showcase',
+        state: { angle: view.angle, retract: view.retract, light: view.light, roof: 'lamellas', mounting: 'wall', width: 4.2, depth: 3.6, height: 2.6 },
+        onReady: () => {
+          root.classList.add('is-3d');
+          svg?.setAttribute('aria-hidden', 'true');
+          if (orbit) orbit.hidden = false;
+        },
+        onLost: () => {
+          root.classList.remove('is-3d');
+          svg?.removeAttribute('aria-hidden');
+        },
+        onRestored: () => {
+          root.classList.add('is-3d');
+          svg?.setAttribute('aria-hidden', 'true');
+        },
+      });
+      if (!h) {
+        canvas.hidden = true;
+        return;
+      }
+      scene = h;
+      // catch up with anything chosen while the chunk was loading
+      scene.set({ angle: view.angle, retract: view.retract, light: view.light }, { animate: false });
+      root.querySelectorAll<HTMLButtonElement>('[data-lam-rotate]').forEach((b) =>
+        b.addEventListener('click', () => scene?.rotate(Number(b.dataset.lamRotate))),
+      );
+    });
   });
 </script>
